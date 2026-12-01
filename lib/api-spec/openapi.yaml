@@ -1,0 +1,202 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+paths:
+  /screening:
+    post:
+      operationId: screenBusiness
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ScreeningInput" }
+      responses:
+        "200":
+          description: Indicative eligibility result, not a credit decision
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ScreeningResult" }
+  /applications:
+    get:
+      operationId: listApplications
+      summary: Applications saved in this browser session only
+      responses:
+        "200":
+          description: Own applications
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Application" }
+    post:
+      operationId: createApplication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApplicationInput" }
+      responses:
+        "201":
+          description: Saved intake, not forwarded to financiers
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Application" }
+  /applications/{id}:
+    patch:
+      operationId: updateApplication
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApplicationUpdate" }
+      responses:
+        "200":
+          description: Updated own intake
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Application" }
+    delete:
+      operationId: deleteApplication
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema: { type: string }
+      responses:
+        "204": { description: Own application deleted }
+  /interests:
+    post:
+      operationId: registerInterest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/InterestInput" }
+      responses:
+        "201":
+          description: Interest saved, no email sent or appointment booked
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/InterestReceipt" }
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+components:
+  schemas:
+    ScreeningInput:
+      type: object
+      required: [answers, creditConsent]
+      properties:
+        answers:
+          type: array
+          minItems: 10
+          maxItems: 10
+          items: { type: boolean }
+        creditConsent: { type: boolean }
+    ScreeningResult:
+      type: object
+      required: [eligible, conditions, blockers, label]
+      properties:
+        eligible: { type: boolean }
+        label: { type: string }
+        conditions:
+          type: array
+          items: { type: string }
+        blockers:
+          type: array
+          items: { type: string }
+    ApplicationInput:
+      type: object
+      required: [companyName, authority, sector, email, mobile, products, amount, tenorMonths, answers, creditConsent, termsConsent, advantageInterest, documentsReady]
+      properties:
+        companyName: { type: string, minLength: 2, maxLength: 200 }
+        authority: { type: string, minLength: 1, maxLength: 100 }
+        sector: { type: string, minLength: 1, maxLength: 100 }
+        email: { type: string, format: email, maxLength: 254 }
+        mobile: { type: string, pattern: '^\+9715[0-9]{8}$' }
+        products:
+          type: array
+          minItems: 1
+          maxItems: 3
+          items: { type: string, enum: [SME Financing, Guarantees, Leasing] }
+        amount: { type: number, minimum: 10000, maximum: 100000000 }
+        tenorMonths: { type: integer, minimum: 1, maximum: 120 }
+        answers:
+          type: array
+          minItems: 10
+          maxItems: 10
+          items: { type: boolean }
+        creditConsent: { type: boolean }
+        termsConsent: { type: boolean }
+        advantageInterest: { type: boolean }
+        documentsReady:
+          type: array
+          maxItems: 5
+          items: { type: string, enum: [Trade licence, Bank statements, VAT returns, Financial accounts, Owner identification] }
+    Application:
+      allOf:
+        - { $ref: "#/components/schemas/ApplicationInput" }
+        - type: object
+          required: [id, reference, status, createdAt, screening]
+          properties:
+            id: { type: string }
+            reference: { type: string }
+            status: { type: string, enum: [intake_saved, not_eligible, withdrawn] }
+            createdAt: { type: string, format: date-time }
+            screening: { $ref: "#/components/schemas/ScreeningResult" }
+    ApplicationUpdate:
+      type: object
+      properties:
+        status: { type: string, enum: [withdrawn] }
+        documentsReady:
+          type: array
+          maxItems: 5
+          items: { type: string, enum: [Trade licence, Bank statements, VAT returns, Financial accounts, Owner identification] }
+    InterestInput:
+      type: object
+      required: [kind, companyName, email, consent]
+      properties:
+        kind: { type: string, enum: [stock2capital, advisory, partner] }
+        companyName: { type: string, minLength: 2, maxLength: 200 }
+        email: { type: string, format: email, maxLength: 254 }
+        stockValue: { type: string, maxLength: 100 }
+        message: { type: string, maxLength: 2000 }
+        consent: { type: boolean }
+    InterestReceipt:
+      type: object
+      required: [reference, message]
+      properties:
+        reference: { type: string }
+        message: { type: string }
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+

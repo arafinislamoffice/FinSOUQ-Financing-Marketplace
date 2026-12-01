@@ -1,0 +1,28 @@
+kind = "web"
+previewPath = "/"
+title = "FinSOUQ"
+description = "UAE business financing marketplace with pre-qualification and saved financing applications, preserving the supplied FinSOUQ design."
+version = "1.0.0"
+id = "artifacts/finsouq"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21566
+
+[services.development]
+run = "pnpm --filter @workspace/finsouq run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/finsouq", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/finsouq/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21566"
+BASE_PATH = "/"
