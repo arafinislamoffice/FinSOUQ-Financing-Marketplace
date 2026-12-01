@@ -1,0 +1,13 @@
+{
+  "name": "FinSOUQ",
+  "short_name": "FinSOUQ",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#FFCC00",
+  "background_color": "#FFCC00",
+  "icons": [
+    { "src": "finsouq-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "finsouq-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

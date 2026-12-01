@@ -1,0 +1,16 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "ZKnzCzrUbFmzazdC0XomF"
+uri = "file://artifacts/finsouq/public/finsouq-symbol.png"
+type = "image"
+title = "FinSOUQ transparent icon"
+description = "Cropped and centered symbol with the white background and inner white area removed. Transparent PNG, 1024 × 1024."
+logical_id = "089d2e79-cc8d-4d3d-8db8-a262b3172932"
+content_hash = "sha256:5ab5aa1e61f723fde76c15688a9c4d27c09ffe1e8b11689a0b237a99e09a8482"
+size = 68685
+mtime_ms = 1796105370715
+storage_uri = "gcs://replit-rams-assets-pike/rams/assets/repl:93de23c5-7ae1-4248-a66c-667d760eca80/089d2e79-cc8d-4d3d-8db8-a262b3172932/94d650b1-7f74-467b-874a-320495b049e4"
+storage_version_token = "1796105433941364"
+content_type = "image/png"
