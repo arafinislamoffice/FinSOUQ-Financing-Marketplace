@@ -144,7 +144,7 @@ export default function Home() {
               ['Choose & track', 'See your matched financiers, choose which to forward your application to, and track its status.', 'Live dashboard', ''],
             ].map(([h, p, s, tag], i) => (
               <div key={i} className="border-b border-[#222] py-8 pr-5 lg:border-b-0 lg:border-r lg:pl-5 lg:first:pl-0 lg:last:border-r-0">
-                <div className={cn('mb-5 font-display text-[56px] font-bold leading-none', tag ? 'text-sun' : 'outline-text-dim')}>0{i + 1}</div>
+                <div className="mb-5 font-display text-[56px] font-bold leading-none text-sun">0{i + 1}</div>
                 {tag && <span className="mb-2.5 inline-block rounded-full bg-sun px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-ink">{tag}</span>}
                 <h4 className="mb-2.5 text-[19px] font-bold">{h}</h4>
                 <p className="mb-3.5 text-[14px] text-[#aaa594]">{p}</p>
