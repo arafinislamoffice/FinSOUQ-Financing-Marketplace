@@ -47,6 +47,7 @@ UAE SME financing website with secure applicant accounts, reusable company profi
 - Ten-question indicative pre-check using the original screening criteria.
 - Save and edit reusable applicant profiles; autofill business details in future applications.
 - Retrieve account-linked applications from future sessions/devices; update document readiness, withdraw or delete an application.
+- Explicitly save unfinished application drafts and resume or discard them from My applications. Drafts are separate from submitted intakes; saving a draft does not submit or establish eligibility.
 - Restricted staff console with search, status filters, pagination, applicant detail, internal notes and audit history.
 - Administrator-managed financier profiles and versioned pre-qualification / facility rule builders; no real financiers or eligibility criteria are seeded.
 - Saved two-stage matching checklists, server-evaluated financier matches, explicit recipient consent and retry-safe staff referral requests.

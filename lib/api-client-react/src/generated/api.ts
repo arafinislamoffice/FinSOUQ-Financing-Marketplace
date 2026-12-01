@@ -33,6 +33,9 @@ import type {
   ApplicantPage,
   ApplicantSummary,
   Application,
+  ApplicationDraft,
+  ApplicationDraftInput,
+  ApplicationDraftUpdate,
   ApplicationInput,
   ApplicationUpdate,
   ChecklistSubmission,
@@ -2331,6 +2334,435 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
       return useMutation(getScreenBusinessMutationOptions(options), queryClient);
     }
 
+export const getListApplicationDraftsUrl = () => {
+
+
+
+
+  return `/api/application-drafts`
+}
+
+/**
+ * @summary List unfinished drafts owned by the authenticated account
+ */
+export const listApplicationDrafts = async ( options?: Parameters<typeof customFetch>[1]): Promise<ApplicationDraft[]> => {
+
+  return customFetch<ApplicationDraft[]>(getListApplicationDraftsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListApplicationDraftsQueryKey = () => {
+    return [
+    `/api/application-drafts`
+    ] as const;
+    }
+
+
+export const getListApplicationDraftsQueryOptions = <TData = Awaited<ReturnType<typeof listApplicationDrafts>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listApplicationDrafts>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListApplicationDraftsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listApplicationDrafts>>> = ({ signal }) => listApplicationDrafts({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listApplicationDrafts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ListApplicationDraftsQueryResult = NonNullable<Awaited<ReturnType<typeof listApplicationDrafts>>>
+export type ListApplicationDraftsQueryError = ErrorType<unknown>
+
+
+export function useListApplicationDrafts<TData = Awaited<ReturnType<typeof listApplicationDrafts>>, TError = ErrorType<unknown>>(
+  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listApplicationDrafts>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listApplicationDrafts>>,
+          TError,
+          Awaited<ReturnType<typeof listApplicationDrafts>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListApplicationDrafts<TData = Awaited<ReturnType<typeof listApplicationDrafts>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listApplicationDrafts>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listApplicationDrafts>>,
+          TError,
+          Awaited<ReturnType<typeof listApplicationDrafts>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useListApplicationDrafts<TData = Awaited<ReturnType<typeof listApplicationDrafts>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listApplicationDrafts>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List unfinished drafts owned by the authenticated account
+ */
+
+export function useListApplicationDrafts<TData = Awaited<ReturnType<typeof listApplicationDrafts>>, TError = ErrorType<unknown>>(
+  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listApplicationDrafts>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getListApplicationDraftsQueryOptions(options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getCreateApplicationDraftUrl = () => {
+
+
+
+
+  return `/api/application-drafts`
+}
+
+export const createApplicationDraft = async (applicationDraftInput: ApplicationDraftInput, options?: Parameters<typeof customFetch>[1]): Promise<ApplicationDraft> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ApplicationDraft>(getCreateApplicationDraftUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(applicationDraftInput)
+  }
+);}
+
+
+
+
+
+export const getCreateApplicationDraftMutationKey = () => ['createApplicationDraft'] as const;
+
+export const getCreateApplicationDraftMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createApplicationDraft>>, TError,CreateApplicationDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createApplicationDraft>>, TError,CreateApplicationDraftMutationVariables, TContext> => {
+
+const mutationKey = getCreateApplicationDraftMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createApplicationDraft>>, CreateApplicationDraftMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  createApplicationDraft(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreateApplicationDraftMutationResult = NonNullable<Awaited<ReturnType<typeof createApplicationDraft>>>
+    export type CreateApplicationDraftMutationBody = BodyType<ApplicationDraftInput>
+    export type CreateApplicationDraftMutationError = ErrorType<unknown>
+    export type CreateApplicationDraftMutationVariables = {data: BodyType<ApplicationDraftInput>}
+
+    export const useCreateApplicationDraft = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createApplicationDraft>>, TError,CreateApplicationDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof createApplicationDraft>>,
+        TError,
+        CreateApplicationDraftMutationVariables,
+        TContext
+      > => {
+      return useMutation(getCreateApplicationDraftMutationOptions(options), queryClient);
+    }
+
+export const getGetApplicationDraftUrl = (id: string,) => {
+
+
+
+
+  return `/api/application-drafts/${id}`
+}
+
+export const getApplicationDraft = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<ApplicationDraft> => {
+
+  return customFetch<ApplicationDraft>(getGetApplicationDraftUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetApplicationDraftQueryKey = (id: string,) => {
+    return [
+    `/api/application-drafts/${id}`
+    ] as const;
+    }
+
+
+export const getGetApplicationDraftQueryOptions = <TData = Awaited<ReturnType<typeof getApplicationDraft>>, TError = ErrorType<void>>(id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApplicationDraft>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetApplicationDraftQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApplicationDraft>>> = ({ signal }) => getApplicationDraft(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApplicationDraft>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GetApplicationDraftQueryResult = NonNullable<Awaited<ReturnType<typeof getApplicationDraft>>>
+export type GetApplicationDraftQueryError = ErrorType<void>
+
+
+export function useGetApplicationDraft<TData = Awaited<ReturnType<typeof getApplicationDraft>>, TError = ErrorType<void>>(
+ id: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApplicationDraft>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApplicationDraft>>,
+          TError,
+          Awaited<ReturnType<typeof getApplicationDraft>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApplicationDraft<TData = Awaited<ReturnType<typeof getApplicationDraft>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApplicationDraft>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getApplicationDraft>>,
+          TError,
+          Awaited<ReturnType<typeof getApplicationDraft>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGetApplicationDraft<TData = Awaited<ReturnType<typeof getApplicationDraft>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApplicationDraft>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+
+export function useGetApplicationDraft<TData = Awaited<ReturnType<typeof getApplicationDraft>>, TError = ErrorType<void>>(
+ id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApplicationDraft>>, TError, TData>>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGetApplicationDraftQueryOptions(id,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getUpdateApplicationDraftUrl = (id: string,) => {
+
+
+
+
+  return `/api/application-drafts/${id}`
+}
+
+export const updateApplicationDraft = async (id: string,
+    applicationDraftUpdate: ApplicationDraftUpdate, options?: Parameters<typeof customFetch>[1]): Promise<ApplicationDraft> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<ApplicationDraft>(getUpdateApplicationDraftUrl(id),
+  {
+    ...options,
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(applicationDraftUpdate)
+  }
+);}
+
+
+
+
+
+export const getUpdateApplicationDraftMutationKey = () => ['updateApplicationDraft'] as const;
+
+export const getUpdateApplicationDraftMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateApplicationDraft>>, TError,UpdateApplicationDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof updateApplicationDraft>>, TError,UpdateApplicationDraftMutationVariables, TContext> => {
+
+const mutationKey = getUpdateApplicationDraftMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof updateApplicationDraft>>, UpdateApplicationDraftMutationVariables> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  updateApplicationDraft(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UpdateApplicationDraftMutationResult = NonNullable<Awaited<ReturnType<typeof updateApplicationDraft>>>
+    export type UpdateApplicationDraftMutationBody = BodyType<ApplicationDraftUpdate>
+    export type UpdateApplicationDraftMutationError = ErrorType<void>
+    export type UpdateApplicationDraftMutationVariables = {id: string;data: BodyType<ApplicationDraftUpdate>}
+
+    export const useUpdateApplicationDraft = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateApplicationDraft>>, TError,UpdateApplicationDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof updateApplicationDraft>>,
+        TError,
+        UpdateApplicationDraftMutationVariables,
+        TContext
+      > => {
+      return useMutation(getUpdateApplicationDraftMutationOptions(options), queryClient);
+    }
+
+export const getDeleteApplicationDraftUrl = (id: string,) => {
+
+
+
+
+  return `/api/application-drafts/${id}`
+}
+
+export const deleteApplicationDraft = async (id: string, options?: Parameters<typeof customFetch>[1]): Promise<void> => {
+
+  return customFetch<void>(getDeleteApplicationDraftUrl(id),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDeleteApplicationDraftMutationKey = () => ['deleteApplicationDraft'] as const;
+
+export const getDeleteApplicationDraftMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApplicationDraft>>, TError,DeleteApplicationDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteApplicationDraft>>, TError,DeleteApplicationDraftMutationVariables, TContext> => {
+
+const mutationKey = getDeleteApplicationDraftMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteApplicationDraft>>, DeleteApplicationDraftMutationVariables> = (props) => {
+          const {id} = props ?? {};
+
+          return  deleteApplicationDraft(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteApplicationDraftMutationResult = NonNullable<Awaited<ReturnType<typeof deleteApplicationDraft>>>
+
+    export type DeleteApplicationDraftMutationError = ErrorType<void>
+    export type DeleteApplicationDraftMutationVariables = {id: string}
+
+    export const useDeleteApplicationDraft = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteApplicationDraft>>, TError,DeleteApplicationDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof deleteApplicationDraft>>,
+        TError,
+        DeleteApplicationDraftMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDeleteApplicationDraftMutationOptions(options), queryClient);
+    }
+
 export const getListApplicationsUrl = () => {
 
 
@@ -2340,7 +2772,7 @@ export const getListApplicationsUrl = () => {
 }
 
 /**
- * @summary Applications saved in this browser session only
+ * @summary Submitted intakes owned by the authenticated account
  */
 export const listApplications = async ( options?: Parameters<typeof customFetch>[1]): Promise<Application[]> => {
 
@@ -2411,7 +2843,7 @@ export function useListApplications<TData = Awaited<ReturnType<typeof listApplic
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 /**
- * @summary Applications saved in this browser session only
+ * @summary Submitted intakes owned by the authenticated account
  */
 
 export function useListApplications<TData = Awaited<ReturnType<typeof listApplications>>, TError = ErrorType<unknown>>(

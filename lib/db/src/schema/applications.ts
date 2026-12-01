@@ -22,3 +22,15 @@ export const applicationsTable = pgTable("financing_applications", {
 export const insertApplicationSchema = createInsertSchema(applicationsTable).omit({ createdAt: true });
 export type InsertApplication = z.infer<typeof insertApplicationSchema>;
 export type ApplicationRecord = typeof applicationsTable.$inferSelect;
+
+// Incomplete work never carries a submitted status or a screening result.
+export const applicationDraftsTable = pgTable("financing_application_drafts", {
+  id: text("id").primaryKey(),
+  applicantId: text("applicant_id").notNull().references(() => accountsTable.id),
+  payload: jsonb("payload").$type<Record<string, unknown>>().notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, table => [index("draft_applicant_idx").on(table.applicantId)]);
+export const insertApplicationDraftSchema = createInsertSchema(applicationDraftsTable).omit({ createdAt: true, updatedAt: true });
+export type InsertApplicationDraft = z.infer<typeof insertApplicationDraftSchema>;
+export type ApplicationDraftRecord = typeof applicationDraftsTable.$inferSelect;

@@ -866,6 +866,8 @@ export const GetStaffReferralResponse = zod.object({
 }).and(zod.object({
   "snapshot": zod.object({
   "application": zod.object({
+  "draftId": zod.uuid().optional().describe('Own draft to consume atomically after successful validation'),
+  "draftUpdatedAt": zod.coerce.date().optional().describe('Required with draftId to reject stale submissions'),
   "companyName": zod.string().min(getStaffReferralResponseTwoSnapshotApplicationOneCompanyNameMin).max(getStaffReferralResponseTwoSnapshotApplicationOneCompanyNameMax),
   "authority": zod.string().min(1).max(getStaffReferralResponseTwoSnapshotApplicationOneAuthorityMax),
   "sector": zod.string().min(1).max(getStaffReferralResponseTwoSnapshotApplicationOneSectorMax),
@@ -1001,6 +1003,8 @@ export const UpdateStaffReferralResponse = zod.object({
 }).and(zod.object({
   "snapshot": zod.object({
   "application": zod.object({
+  "draftId": zod.uuid().optional().describe('Own draft to consume atomically after successful validation'),
+  "draftUpdatedAt": zod.coerce.date().optional().describe('Required with draftId to reject stale submissions'),
   "companyName": zod.string().min(updateStaffReferralResponseTwoSnapshotApplicationOneCompanyNameMin).max(updateStaffReferralResponseTwoSnapshotApplicationOneCompanyNameMax),
   "authority": zod.string().min(1).max(updateStaffReferralResponseTwoSnapshotApplicationOneAuthorityMax),
   "sector": zod.string().min(1).max(updateStaffReferralResponseTwoSnapshotApplicationOneSectorMax),
@@ -1342,6 +1346,8 @@ export const GetStaffApplicantResponse = zod.object({
   "updatedAt": zod.coerce.date()
 })),zod.null()]),
   "applications": zod.array(zod.object({
+  "draftId": zod.uuid().optional().describe('Own draft to consume atomically after successful validation'),
+  "draftUpdatedAt": zod.coerce.date().optional().describe('Required with draftId to reject stale submissions'),
   "companyName": zod.string().min(getStaffApplicantResponseApplicationsItemOneOneCompanyNameMin).max(getStaffApplicantResponseApplicationsItemOneOneCompanyNameMax),
   "authority": zod.string().min(1).max(getStaffApplicantResponseApplicationsItemOneOneAuthorityMax),
   "sector": zod.string().min(1).max(getStaffApplicantResponseApplicationsItemOneOneSectorMax),
@@ -1419,6 +1425,8 @@ export const listStaffApplicationsResponseItemsItemOneOneDocumentsReadyMax = 5;
 
 export const ListStaffApplicationsResponse = zod.object({
   "items": zod.array(zod.object({
+  "draftId": zod.uuid().optional().describe('Own draft to consume atomically after successful validation'),
+  "draftUpdatedAt": zod.coerce.date().optional().describe('Required with draftId to reject stale submissions'),
   "companyName": zod.string().min(listStaffApplicationsResponseItemsItemOneOneCompanyNameMin).max(listStaffApplicationsResponseItemsItemOneOneCompanyNameMax),
   "authority": zod.string().min(1).max(listStaffApplicationsResponseItemsItemOneOneAuthorityMax),
   "sector": zod.string().min(1).max(listStaffApplicationsResponseItemsItemOneOneSectorMax),
@@ -1492,6 +1500,8 @@ export const updateStaffApplicationResponseOneOneDocumentsReadyMax = 5;
 
 
 export const UpdateStaffApplicationResponse = zod.object({
+  "draftId": zod.uuid().optional().describe('Own draft to consume atomically after successful validation'),
+  "draftUpdatedAt": zod.coerce.date().optional().describe('Required with draftId to reject stale submissions'),
   "companyName": zod.string().min(updateStaffApplicationResponseOneOneCompanyNameMin).max(updateStaffApplicationResponseOneOneCompanyNameMax),
   "authority": zod.string().min(1).max(updateStaffApplicationResponseOneOneAuthorityMax),
   "sector": zod.string().min(1).max(updateStaffApplicationResponseOneOneSectorMax),
@@ -1600,7 +1610,311 @@ export const ScreenBusinessResponse = zod.object({
 
 
 /**
- * @summary Applications saved in this browser session only
+ * @summary List unfinished drafts owned by the authenticated account
+ */
+export const listApplicationDraftsResponseDataStepMin = 0;
+export const listApplicationDraftsResponseDataStepMax = 5;
+
+export const listApplicationDraftsResponseDataCompanyNameMax = 200;
+
+export const listApplicationDraftsResponseDataAuthorityMax = 100;
+
+export const listApplicationDraftsResponseDataSectorMax = 100;
+
+export const listApplicationDraftsResponseDataEmailMax = 254;
+
+export const listApplicationDraftsResponseDataMobileMax = 40;
+
+export const listApplicationDraftsResponseDataProductsMax = 3;
+
+export const listApplicationDraftsResponseDataAmountMax = 30;
+
+export const listApplicationDraftsResponseDataTenorMax = 3;
+
+export const listApplicationDraftsResponseDataAnswersMin = 10;
+export const listApplicationDraftsResponseDataAnswersMax = 10;
+
+export const listApplicationDraftsResponseDataDocumentsReadyMax = 5;
+
+
+
+export const ListApplicationDraftsResponseItem = zod.object({
+  "id": zod.uuid(),
+  "data": zod.object({
+  "step": zod.int().min(listApplicationDraftsResponseDataStepMin).max(listApplicationDraftsResponseDataStepMax),
+  "companyName": zod.string().max(listApplicationDraftsResponseDataCompanyNameMax),
+  "authority": zod.string().max(listApplicationDraftsResponseDataAuthorityMax),
+  "sector": zod.string().max(listApplicationDraftsResponseDataSectorMax),
+  "email": zod.string().max(listApplicationDraftsResponseDataEmailMax),
+  "mobile": zod.string().max(listApplicationDraftsResponseDataMobileMax),
+  "products": zod.array(zod.enum(['SME Financing', 'Guarantees', 'Leasing'])).max(listApplicationDraftsResponseDataProductsMax),
+  "amount": zod.string().max(listApplicationDraftsResponseDataAmountMax),
+  "tenor": zod.string().max(listApplicationDraftsResponseDataTenorMax),
+  "answers": zod.array(zod.boolean().nullable()).min(listApplicationDraftsResponseDataAnswersMin).max(listApplicationDraftsResponseDataAnswersMax),
+  "creditConsent": zod.boolean(),
+  "termsConsent": zod.boolean(),
+  "advantageInterest": zod.boolean(),
+  "documentsReady": zod.array(zod.enum(['Trade licence', 'Bank statements', 'VAT returns', 'Financial accounts', 'Owner identification'])).max(listApplicationDraftsResponseDataDocumentsReadyMax)
+}),
+  "updatedAt": zod.coerce.date(),
+  "createdAt": zod.coerce.date()
+})
+export const ListApplicationDraftsResponse = zod.array(ListApplicationDraftsResponseItem)
+
+
+export const createApplicationDraftBodyStepMin = 0;
+export const createApplicationDraftBodyStepMax = 5;
+
+export const createApplicationDraftBodyCompanyNameMax = 200;
+
+export const createApplicationDraftBodyAuthorityMax = 100;
+
+export const createApplicationDraftBodySectorMax = 100;
+
+export const createApplicationDraftBodyEmailMax = 254;
+
+export const createApplicationDraftBodyMobileMax = 40;
+
+export const createApplicationDraftBodyProductsMax = 3;
+
+export const createApplicationDraftBodyAmountMax = 30;
+
+export const createApplicationDraftBodyTenorMax = 3;
+
+export const createApplicationDraftBodyAnswersMin = 10;
+export const createApplicationDraftBodyAnswersMax = 10;
+
+export const createApplicationDraftBodyDocumentsReadyMax = 5;
+
+
+
+export const CreateApplicationDraftBody = zod.object({
+  "step": zod.int().min(createApplicationDraftBodyStepMin).max(createApplicationDraftBodyStepMax),
+  "companyName": zod.string().max(createApplicationDraftBodyCompanyNameMax),
+  "authority": zod.string().max(createApplicationDraftBodyAuthorityMax),
+  "sector": zod.string().max(createApplicationDraftBodySectorMax),
+  "email": zod.string().max(createApplicationDraftBodyEmailMax),
+  "mobile": zod.string().max(createApplicationDraftBodyMobileMax),
+  "products": zod.array(zod.enum(['SME Financing', 'Guarantees', 'Leasing'])).max(createApplicationDraftBodyProductsMax),
+  "amount": zod.string().max(createApplicationDraftBodyAmountMax),
+  "tenor": zod.string().max(createApplicationDraftBodyTenorMax),
+  "answers": zod.array(zod.boolean().nullable()).min(createApplicationDraftBodyAnswersMin).max(createApplicationDraftBodyAnswersMax),
+  "creditConsent": zod.boolean(),
+  "termsConsent": zod.boolean(),
+  "advantageInterest": zod.boolean(),
+  "documentsReady": zod.array(zod.enum(['Trade licence', 'Bank statements', 'VAT returns', 'Financial accounts', 'Owner identification'])).max(createApplicationDraftBodyDocumentsReadyMax)
+})
+
+export const createApplicationDraftResponseDataStepMin = 0;
+export const createApplicationDraftResponseDataStepMax = 5;
+
+export const createApplicationDraftResponseDataCompanyNameMax = 200;
+
+export const createApplicationDraftResponseDataAuthorityMax = 100;
+
+export const createApplicationDraftResponseDataSectorMax = 100;
+
+export const createApplicationDraftResponseDataEmailMax = 254;
+
+export const createApplicationDraftResponseDataMobileMax = 40;
+
+export const createApplicationDraftResponseDataProductsMax = 3;
+
+export const createApplicationDraftResponseDataAmountMax = 30;
+
+export const createApplicationDraftResponseDataTenorMax = 3;
+
+export const createApplicationDraftResponseDataAnswersMin = 10;
+export const createApplicationDraftResponseDataAnswersMax = 10;
+
+export const createApplicationDraftResponseDataDocumentsReadyMax = 5;
+
+
+
+export const CreateApplicationDraftResponse = zod.object({
+  "id": zod.uuid(),
+  "data": zod.object({
+  "step": zod.int().min(createApplicationDraftResponseDataStepMin).max(createApplicationDraftResponseDataStepMax),
+  "companyName": zod.string().max(createApplicationDraftResponseDataCompanyNameMax),
+  "authority": zod.string().max(createApplicationDraftResponseDataAuthorityMax),
+  "sector": zod.string().max(createApplicationDraftResponseDataSectorMax),
+  "email": zod.string().max(createApplicationDraftResponseDataEmailMax),
+  "mobile": zod.string().max(createApplicationDraftResponseDataMobileMax),
+  "products": zod.array(zod.enum(['SME Financing', 'Guarantees', 'Leasing'])).max(createApplicationDraftResponseDataProductsMax),
+  "amount": zod.string().max(createApplicationDraftResponseDataAmountMax),
+  "tenor": zod.string().max(createApplicationDraftResponseDataTenorMax),
+  "answers": zod.array(zod.boolean().nullable()).min(createApplicationDraftResponseDataAnswersMin).max(createApplicationDraftResponseDataAnswersMax),
+  "creditConsent": zod.boolean(),
+  "termsConsent": zod.boolean(),
+  "advantageInterest": zod.boolean(),
+  "documentsReady": zod.array(zod.enum(['Trade licence', 'Bank statements', 'VAT returns', 'Financial accounts', 'Owner identification'])).max(createApplicationDraftResponseDataDocumentsReadyMax)
+}),
+  "updatedAt": zod.coerce.date(),
+  "createdAt": zod.coerce.date()
+})
+
+
+export const GetApplicationDraftParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const getApplicationDraftResponseDataStepMin = 0;
+export const getApplicationDraftResponseDataStepMax = 5;
+
+export const getApplicationDraftResponseDataCompanyNameMax = 200;
+
+export const getApplicationDraftResponseDataAuthorityMax = 100;
+
+export const getApplicationDraftResponseDataSectorMax = 100;
+
+export const getApplicationDraftResponseDataEmailMax = 254;
+
+export const getApplicationDraftResponseDataMobileMax = 40;
+
+export const getApplicationDraftResponseDataProductsMax = 3;
+
+export const getApplicationDraftResponseDataAmountMax = 30;
+
+export const getApplicationDraftResponseDataTenorMax = 3;
+
+export const getApplicationDraftResponseDataAnswersMin = 10;
+export const getApplicationDraftResponseDataAnswersMax = 10;
+
+export const getApplicationDraftResponseDataDocumentsReadyMax = 5;
+
+
+
+export const GetApplicationDraftResponse = zod.object({
+  "id": zod.uuid(),
+  "data": zod.object({
+  "step": zod.int().min(getApplicationDraftResponseDataStepMin).max(getApplicationDraftResponseDataStepMax),
+  "companyName": zod.string().max(getApplicationDraftResponseDataCompanyNameMax),
+  "authority": zod.string().max(getApplicationDraftResponseDataAuthorityMax),
+  "sector": zod.string().max(getApplicationDraftResponseDataSectorMax),
+  "email": zod.string().max(getApplicationDraftResponseDataEmailMax),
+  "mobile": zod.string().max(getApplicationDraftResponseDataMobileMax),
+  "products": zod.array(zod.enum(['SME Financing', 'Guarantees', 'Leasing'])).max(getApplicationDraftResponseDataProductsMax),
+  "amount": zod.string().max(getApplicationDraftResponseDataAmountMax),
+  "tenor": zod.string().max(getApplicationDraftResponseDataTenorMax),
+  "answers": zod.array(zod.boolean().nullable()).min(getApplicationDraftResponseDataAnswersMin).max(getApplicationDraftResponseDataAnswersMax),
+  "creditConsent": zod.boolean(),
+  "termsConsent": zod.boolean(),
+  "advantageInterest": zod.boolean(),
+  "documentsReady": zod.array(zod.enum(['Trade licence', 'Bank statements', 'VAT returns', 'Financial accounts', 'Owner identification'])).max(getApplicationDraftResponseDataDocumentsReadyMax)
+}),
+  "updatedAt": zod.coerce.date(),
+  "createdAt": zod.coerce.date()
+})
+
+
+export const UpdateApplicationDraftParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const updateApplicationDraftBodyDataStepMin = 0;
+export const updateApplicationDraftBodyDataStepMax = 5;
+
+export const updateApplicationDraftBodyDataCompanyNameMax = 200;
+
+export const updateApplicationDraftBodyDataAuthorityMax = 100;
+
+export const updateApplicationDraftBodyDataSectorMax = 100;
+
+export const updateApplicationDraftBodyDataEmailMax = 254;
+
+export const updateApplicationDraftBodyDataMobileMax = 40;
+
+export const updateApplicationDraftBodyDataProductsMax = 3;
+
+export const updateApplicationDraftBodyDataAmountMax = 30;
+
+export const updateApplicationDraftBodyDataTenorMax = 3;
+
+export const updateApplicationDraftBodyDataAnswersMin = 10;
+export const updateApplicationDraftBodyDataAnswersMax = 10;
+
+export const updateApplicationDraftBodyDataDocumentsReadyMax = 5;
+
+
+
+export const UpdateApplicationDraftBody = zod.object({
+  "data": zod.object({
+  "step": zod.int().min(updateApplicationDraftBodyDataStepMin).max(updateApplicationDraftBodyDataStepMax),
+  "companyName": zod.string().max(updateApplicationDraftBodyDataCompanyNameMax),
+  "authority": zod.string().max(updateApplicationDraftBodyDataAuthorityMax),
+  "sector": zod.string().max(updateApplicationDraftBodyDataSectorMax),
+  "email": zod.string().max(updateApplicationDraftBodyDataEmailMax),
+  "mobile": zod.string().max(updateApplicationDraftBodyDataMobileMax),
+  "products": zod.array(zod.enum(['SME Financing', 'Guarantees', 'Leasing'])).max(updateApplicationDraftBodyDataProductsMax),
+  "amount": zod.string().max(updateApplicationDraftBodyDataAmountMax),
+  "tenor": zod.string().max(updateApplicationDraftBodyDataTenorMax),
+  "answers": zod.array(zod.boolean().nullable()).min(updateApplicationDraftBodyDataAnswersMin).max(updateApplicationDraftBodyDataAnswersMax),
+  "creditConsent": zod.boolean(),
+  "termsConsent": zod.boolean(),
+  "advantageInterest": zod.boolean(),
+  "documentsReady": zod.array(zod.enum(['Trade licence', 'Bank statements', 'VAT returns', 'Financial accounts', 'Owner identification'])).max(updateApplicationDraftBodyDataDocumentsReadyMax)
+}),
+  "updatedAt": zod.coerce.date()
+})
+
+export const updateApplicationDraftResponseDataStepMin = 0;
+export const updateApplicationDraftResponseDataStepMax = 5;
+
+export const updateApplicationDraftResponseDataCompanyNameMax = 200;
+
+export const updateApplicationDraftResponseDataAuthorityMax = 100;
+
+export const updateApplicationDraftResponseDataSectorMax = 100;
+
+export const updateApplicationDraftResponseDataEmailMax = 254;
+
+export const updateApplicationDraftResponseDataMobileMax = 40;
+
+export const updateApplicationDraftResponseDataProductsMax = 3;
+
+export const updateApplicationDraftResponseDataAmountMax = 30;
+
+export const updateApplicationDraftResponseDataTenorMax = 3;
+
+export const updateApplicationDraftResponseDataAnswersMin = 10;
+export const updateApplicationDraftResponseDataAnswersMax = 10;
+
+export const updateApplicationDraftResponseDataDocumentsReadyMax = 5;
+
+
+
+export const UpdateApplicationDraftResponse = zod.object({
+  "id": zod.uuid(),
+  "data": zod.object({
+  "step": zod.int().min(updateApplicationDraftResponseDataStepMin).max(updateApplicationDraftResponseDataStepMax),
+  "companyName": zod.string().max(updateApplicationDraftResponseDataCompanyNameMax),
+  "authority": zod.string().max(updateApplicationDraftResponseDataAuthorityMax),
+  "sector": zod.string().max(updateApplicationDraftResponseDataSectorMax),
+  "email": zod.string().max(updateApplicationDraftResponseDataEmailMax),
+  "mobile": zod.string().max(updateApplicationDraftResponseDataMobileMax),
+  "products": zod.array(zod.enum(['SME Financing', 'Guarantees', 'Leasing'])).max(updateApplicationDraftResponseDataProductsMax),
+  "amount": zod.string().max(updateApplicationDraftResponseDataAmountMax),
+  "tenor": zod.string().max(updateApplicationDraftResponseDataTenorMax),
+  "answers": zod.array(zod.boolean().nullable()).min(updateApplicationDraftResponseDataAnswersMin).max(updateApplicationDraftResponseDataAnswersMax),
+  "creditConsent": zod.boolean(),
+  "termsConsent": zod.boolean(),
+  "advantageInterest": zod.boolean(),
+  "documentsReady": zod.array(zod.enum(['Trade licence', 'Bank statements', 'VAT returns', 'Financial accounts', 'Owner identification'])).max(updateApplicationDraftResponseDataDocumentsReadyMax)
+}),
+  "updatedAt": zod.coerce.date(),
+  "createdAt": zod.coerce.date()
+})
+
+
+export const DeleteApplicationDraftParams = zod.object({
+  "id": zod.uuid()
+})
+
+export const DeleteApplicationDraftResponse = zod.void()
+
+
+/**
+ * @summary Submitted intakes owned by the authenticated account
  */
 export const listApplicationsResponseOneCompanyNameMin = 2;
 export const listApplicationsResponseOneCompanyNameMax = 200;
@@ -1627,6 +1941,8 @@ export const listApplicationsResponseOneDocumentsReadyMax = 5;
 
 
 export const ListApplicationsResponseItem = zod.object({
+  "draftId": zod.uuid().optional().describe('Own draft to consume atomically after successful validation'),
+  "draftUpdatedAt": zod.coerce.date().optional().describe('Required with draftId to reject stale submissions'),
   "companyName": zod.string().min(listApplicationsResponseOneCompanyNameMin).max(listApplicationsResponseOneCompanyNameMax),
   "authority": zod.string().min(1).max(listApplicationsResponseOneAuthorityMax),
   "sector": zod.string().min(1).max(listApplicationsResponseOneSectorMax),
@@ -1680,6 +1996,8 @@ export const createApplicationBodyDocumentsReadyMax = 5;
 
 
 export const CreateApplicationBody = zod.object({
+  "draftId": zod.uuid().optional().describe('Own draft to consume atomically after successful validation'),
+  "draftUpdatedAt": zod.coerce.date().optional().describe('Required with draftId to reject stale submissions'),
   "companyName": zod.string().min(createApplicationBodyCompanyNameMin).max(createApplicationBodyCompanyNameMax),
   "authority": zod.string().min(1).max(createApplicationBodyAuthorityMax),
   "sector": zod.string().min(1).max(createApplicationBodySectorMax),
@@ -1720,6 +2038,8 @@ export const createApplicationResponseOneDocumentsReadyMax = 5;
 
 
 export const CreateApplicationResponse = zod.object({
+  "draftId": zod.uuid().optional().describe('Own draft to consume atomically after successful validation'),
+  "draftUpdatedAt": zod.coerce.date().optional().describe('Required with draftId to reject stale submissions'),
   "companyName": zod.string().min(createApplicationResponseOneCompanyNameMin).max(createApplicationResponseOneCompanyNameMax),
   "authority": zod.string().min(1).max(createApplicationResponseOneAuthorityMax),
   "sector": zod.string().min(1).max(createApplicationResponseOneSectorMax),
@@ -1785,6 +2105,8 @@ export const updateApplicationResponseOneDocumentsReadyMax = 5;
 
 
 export const UpdateApplicationResponse = zod.object({
+  "draftId": zod.uuid().optional().describe('Own draft to consume atomically after successful validation'),
+  "draftUpdatedAt": zod.coerce.date().optional().describe('Required with draftId to reject stale submissions'),
   "companyName": zod.string().min(updateApplicationResponseOneCompanyNameMin).max(updateApplicationResponseOneCompanyNameMax),
   "authority": zod.string().min(1).max(updateApplicationResponseOneAuthorityMax),
   "sector": zod.string().min(1).max(updateApplicationResponseOneSectorMax),

@@ -324,10 +324,70 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ScreeningResult" }
+  /application-drafts:
+    get:
+      operationId: listApplicationDrafts
+      summary: List unfinished drafts owned by the authenticated account
+      responses:
+        "200":
+          description: Own drafts, never screening results
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ApplicationDraft" }
+    post:
+      operationId: createApplicationDraft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApplicationDraftInput" }
+      responses:
+        "201":
+          description: Draft saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApplicationDraft" }
+  /application-drafts/{id}:
+    parameters:
+      - in: path
+        name: id
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      operationId: getApplicationDraft
+      responses:
+        "200":
+          description: Own draft
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApplicationDraft" }
+        "404": { description: Draft not found in your account }
+    put:
+      operationId: updateApplicationDraft
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ApplicationDraftUpdate" }
+      responses:
+        "200":
+          description: Own draft saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApplicationDraft" }
+        "404": { description: Draft not found in your account }
+        "409": { description: Draft changed on another device; reload before editing }
+    delete:
+      operationId: deleteApplicationDraft
+      responses:
+        "204": { description: Own draft discarded }
+        "404": { description: Draft not found in your account }
   /applications:
     get:
       operationId: listApplications
-      summary: Applications saved in this browser session only
+      summary: Submitted intakes owned by the authenticated account
       responses:
         "200":
           description: Own applications
@@ -406,6 +466,48 @@ paths:
                 $ref: "#/components/schemas/HealthStatus"
 components:
   schemas:
+    ApplicationDraftInput:
+      type: object
+      required: [step, companyName, authority, sector, email, mobile, products, amount, tenor, answers, creditConsent, termsConsent, advantageInterest, documentsReady]
+      properties:
+        step: { type: integer, minimum: 0, maximum: 5 }
+        companyName: { type: string, maxLength: 200 }
+        authority: { type: string, maxLength: 100 }
+        sector: { type: string, maxLength: 100 }
+        email: { type: string, maxLength: 254 }
+        mobile: { type: string, maxLength: 40 }
+        products:
+          type: array
+          maxItems: 3
+          items: { type: string, enum: [SME Financing, Guarantees, Leasing] }
+        amount: { type: string, maxLength: 30 }
+        tenor: { type: string, maxLength: 3 }
+        answers:
+          type: array
+          minItems: 10
+          maxItems: 10
+          items: { type: [boolean, "null"] }
+        creditConsent: { type: boolean }
+        termsConsent: { type: boolean }
+        advantageInterest: { type: boolean }
+        documentsReady:
+          type: array
+          maxItems: 5
+          items: { type: string, enum: [Trade licence, Bank statements, VAT returns, Financial accounts, Owner identification] }
+    ApplicationDraft:
+      type: object
+      required: [id, data, updatedAt, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        data: { $ref: "#/components/schemas/ApplicationDraftInput" }
+        updatedAt: { type: string, format: date-time }
+        createdAt: { type: string, format: date-time }
+    ApplicationDraftUpdate:
+      type: object
+      required: [data, updatedAt]
+      properties:
+        data: { $ref: "#/components/schemas/ApplicationDraftInput" }
+        updatedAt: { type: string, format: date-time }
     ScreeningInput:
       type: object
       required: [answers, creditConsent]
@@ -432,6 +534,8 @@ components:
       type: object
       required: [companyName, authority, sector, email, mobile, products, amount, tenorMonths, answers, creditConsent, termsConsent, documentsReady]
       properties:
+        draftId: { type: string, format: uuid, description: Own draft to consume atomically after successful validation }
+        draftUpdatedAt: { type: string, format: date-time, description: Required with draftId to reject stale submissions }
         companyName: { type: string, minLength: 2, maxLength: 200 }
         authority: { type: string, minLength: 1, maxLength: 100 }
         sector: { type: string, minLength: 1, maxLength: 100 }

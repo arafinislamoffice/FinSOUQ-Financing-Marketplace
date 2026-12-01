@@ -5,6 +5,72 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
+export type ApplicationDraftInputProductsItem = typeof ApplicationDraftInputProductsItem[keyof typeof ApplicationDraftInputProductsItem];
+
+
+export const ApplicationDraftInputProductsItem = {
+  SME_Financing: 'SME Financing',
+  Guarantees: 'Guarantees',
+  Leasing: 'Leasing',
+} as const;
+
+export type ApplicationDraftInputDocumentsReadyItem = typeof ApplicationDraftInputDocumentsReadyItem[keyof typeof ApplicationDraftInputDocumentsReadyItem];
+
+
+export const ApplicationDraftInputDocumentsReadyItem = {
+  Trade_licence: 'Trade licence',
+  Bank_statements: 'Bank statements',
+  VAT_returns: 'VAT returns',
+  Financial_accounts: 'Financial accounts',
+  Owner_identification: 'Owner identification',
+} as const;
+
+export interface ApplicationDraftInput {
+  /**
+     * @minimum 0
+     * @maximum 5
+     */
+  step: number;
+  /** @maxLength 200 */
+  companyName: string;
+  /** @maxLength 100 */
+  authority: string;
+  /** @maxLength 100 */
+  sector: string;
+  /** @maxLength 254 */
+  email: string;
+  /** @maxLength 40 */
+  mobile: string;
+  /** @maxItems 3 */
+  products: ApplicationDraftInputProductsItem[];
+  /** @maxLength 30 */
+  amount: string;
+  /** @maxLength 3 */
+  tenor: string;
+  /**
+     * @minItems 10
+     * @maxItems 10
+     */
+  answers: (boolean | null)[];
+  creditConsent: boolean;
+  termsConsent: boolean;
+  advantageInterest: boolean;
+  /** @maxItems 5 */
+  documentsReady: ApplicationDraftInputDocumentsReadyItem[];
+}
+
+export interface ApplicationDraft {
+  id: string;
+  data: ApplicationDraftInput;
+  updatedAt: string;
+  createdAt: string;
+}
+
+export interface ApplicationDraftUpdate {
+  data: ApplicationDraftInput;
+  updatedAt: string;
+}
+
 export interface ScreeningInput {
   /**
      * @minItems 10
@@ -42,6 +108,10 @@ export const ApplicationInputDocumentsReadyItem = {
 } as const;
 
 export interface ApplicationInput {
+  /** Own draft to consume atomically after successful validation */
+  draftId?: string;
+  /** Required with draftId to reject stale submissions */
+  draftUpdatedAt?: string;
   /**
      * @minLength 2
      * @maxLength 200

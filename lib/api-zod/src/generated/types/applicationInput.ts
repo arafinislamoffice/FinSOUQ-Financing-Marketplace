@@ -9,6 +9,10 @@ import type { ApplicationInputDocumentsReadyItem } from './applicationInputDocum
 import type { ApplicationInputProductsItem } from './applicationInputProductsItem';
 
 export interface ApplicationInput {
+  /** Own draft to consume atomically after successful validation */
+  draftId?: string;
+  /** Required with draftId to reject stale submissions */
+  draftUpdatedAt?: Date;
   /**
      * @minLength 2
      * @maxLength 200

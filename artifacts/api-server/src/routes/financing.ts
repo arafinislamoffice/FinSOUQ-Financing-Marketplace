@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { Router, type IRouter } from "express";
 import { and, desc, eq } from "drizzle-orm";
-import { db, applicationsTable, interestsTable, auditTable, referralsTable } from "@workspace/db";
+import { db, applicationsTable, applicationDraftsTable as drafts, interestsTable, auditTable, referralsTable } from "@workspace/db";
 import {
   ScreenBusinessBody, ScreenBusinessResponse, ListApplicationsResponse,
   CreateApplicationBody, CreateApplicationResponse, UpdateApplicationBody,
@@ -12,9 +12,11 @@ import { evaluateScreening } from "../lib/screening";
 import { browserOwner, intakeGuard } from "../middlewares/intake";
 import { requireAccount, accountContext } from "../middlewares/account";
 import { serializeApplication as serialize } from "../lib/application-records";
+import draftRoutes from "./application-drafts";
 
 const router: IRouter = Router();
 router.use(intakeGuard);
+router.use(draftRoutes);
 
 router.post("/screening", (req, res): void => {
   const parsed = ScreenBusinessBody.safeParse(req.body);
@@ -38,7 +40,7 @@ router.post("/applications", requireAccount, async (req, res): Promise<void> => 
     res.status(400).json({ error: "Please check the business details, UAE mobile number, financing request, and all ten answers." }); return;
   }
   const data = parsed.data;
-  if (!data.creditConsent || !data.termsConsent || !data.companyName.trim()) {
+  if (!data.creditConsent || !data.termsConsent || data.companyName.trim().length < 2 || !data.authority.trim() || !data.sector.trim()) {
     res.status(400).json({ error: "Company name, credit-check consent and acceptance of terms are required." }); return;
   }
   const ownerHash = browserOwner(req, res);
@@ -46,18 +48,27 @@ router.post("/applications", requireAccount, async (req, res): Promise<void> => 
   const screening = evaluateScreening(data.answers);
   const id = randomUUID();
   const row = await db.transaction(async tx => {
+    if (data.draftId) {
+      const [draft] = await tx.select().from(drafts).where(and(eq(drafts.id, data.draftId), eq(drafts.applicantId, account.id))).for("update");
+      if (!draft) return "missing" as const;
+      if (!data.draftUpdatedAt || draft.updatedAt.toISOString() !== new Date(data.draftUpdatedAt).toISOString()) return "conflict" as const;
+    }
+    const { draftId, draftUpdatedAt: _revision, ...payload } = data;
     const [saved] = await tx.insert(applicationsTable).values({
       id, ownerHash, applicantId: account.id, reference: `FSQ-${id.slice(0, 8).toUpperCase()}`,
       status: screening.eligible ? "intake_saved" : "not_eligible",
-      payload: { ...data, advantageInterest: false, companyName: data.companyName.trim(), email: data.email.toLowerCase().trim() },
+      payload: { ...payload, advantageInterest: false, companyName: data.companyName.trim(), email: data.email.toLowerCase().trim() },
       screening,
     }).returning();
     await tx.insert(auditTable).values({
       id: randomUUID(), actorId: account.id, accountId: account.id, applicationId: id,
       action: "Applicant saved a financing application",
     });
+    if (draftId) await tx.delete(drafts).where(and(eq(drafts.id, draftId), eq(drafts.applicantId, account.id)));
     return saved;
   });
+  if (row === "missing") { res.status(404).json({ error: "Draft not found in your account. It may have already been submitted or discarded." }); return; }
+  if (row === "conflict") { res.status(409).json({ error: "This draft changed on another device. Reload before submitting." }); return; }
   res.status(201).json(CreateApplicationResponse.parse(serialize(row)));
 });
 

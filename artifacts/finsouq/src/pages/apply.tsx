@@ -1,13 +1,15 @@
-import { useMemo, useState } from 'react';
-import { Link, useSearch } from 'wouter';
-import { useQueryClient } from '@tanstack/react-query';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useSearch, useLocation } from 'wouter';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   useScreenBusiness, useCreateApplication, getListApplicationsQueryKey,
+  getApplicationDraft, screenBusiness, useCreateApplicationDraft, useUpdateApplicationDraft,
+  getListApplicationDraftsQueryKey, type ApplicationDraft, type ApplicationDraftInput,
   type ScreeningResult, type Application, type ApplicationInputProductsItem, type ApplicationInputDocumentsReadyItem,
 } from '@workspace/api-client-react';
 import { ArrowLeft, Check, Loader2, AlertTriangle, ShieldCheck, Info } from 'lucide-react';
 import { PageShell, ArrowBtn } from '@/components/site';
-import { useMe } from '@/lib/account';
+import { GateMessage, useMe } from '@/lib/account';
 import { STATUS, normaliseMobile } from '@/lib/status';
 import { InterestDialog } from '@/components/interest-dialog';
 import { AUTHORITIES, SECTORS, QUESTIONS, PRODUCTS, DOCUMENTS, errorMessage, fmtAED } from '@/lib/content';
@@ -18,7 +20,36 @@ const field = 'w-full rounded-[10px] border-[1.5px] border-input bg-card px-3.5 
 const label = 'mb-1.5 block text-[12px] font-bold uppercase tracking-[0.08em] text-stone';
 
 export default function Apply() {
+  const me = useMe();
   const search = useSearch();
+  const draftId = new URLSearchParams(search).get('draft');
+  const load = useQuery({
+    queryKey: ['resume-application-draft', me.id, draftId],
+    enabled: !!draftId,
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+    retry: false,
+    queryFn: async () => {
+      const draft = await getApplicationDraft(draftId!);
+      const d = draft.data;
+      // Never restore a screening claim from draft data. Ask the server again.
+      const result = d.creditConsent && d.answers.every(a => typeof a === 'boolean')
+        ? await screenBusiness({ answers: d.answers as boolean[], creditConsent: d.creditConsent }) : null;
+      return { draft, result };
+    },
+  });
+  if (draftId && load.isError) return <GateMessage title="Could not open this draft." body={errorMessage(load.error)} action={<button onClick={() => load.refetch()} className="font-semibold underline">Try again</button>} />;
+  // A form initializes its local edits only once. Do not mount it from a stale
+  // cached snapshot while the fresh server copy is still being fetched.
+  if (draftId && (load.isFetching || !load.data)) return <PageShell><div className="mx-auto max-w-[880px] p-12" aria-busy="true">Loading your saved draft…</div></PageShell>;
+  return <ApplicationForm key={`${me.id}:${draftId ?? 'new'}`} initialDraft={draftId ? load.data?.draft : undefined} initialResult={draftId ? load.data?.result : null} />;
+}
+
+function ApplicationForm({ initialDraft, initialResult }: { initialDraft?: ApplicationDraft; initialResult?: ScreeningResult | null }) {
+  const search = useSearch();
+  const [, navigate] = useLocation();
   const params = useMemo(() => new URLSearchParams(search), [search]);
   const qc = useQueryClient();
   const me = useMe();
@@ -26,22 +57,57 @@ export default function Apply() {
   const screen = useScreenBusiness();
   const create = useCreateApplication({ mutation: { onSuccess: () => qc.invalidateQueries({ queryKey: getListApplicationsQueryKey() }) } });
 
-  const [step, setStep] = useState(0);
+  const d = initialDraft?.data;
+  const [step, setStep] = useState(d ? (d.step >= 2 && !initialResult ? 1 : d.step) : 0);
   const [err, setErr] = useState('');
-  const [biz, setBiz] = useState(() => ({ co: prof?.companyName ?? '', auth: prof?.authority ?? AUTHORITIES[0], sec: prof?.sector ?? SECTORS[0], em: prof?.email ?? '', mob: prof?.mobile ?? '' }));
-  const [answers, setAnswers] = useState<(boolean | null)[]>(Array(10).fill(null));
-  const [credit, setCredit] = useState(false);
-  const [result, setResult] = useState<ScreeningResult | null>(null);
+  const [biz, setBiz] = useState(() => ({ co: d?.companyName ?? prof?.companyName ?? '', auth: d?.authority ?? prof?.authority ?? AUTHORITIES[0], sec: d?.sector ?? prof?.sector ?? SECTORS[0], em: d?.email ?? prof?.email ?? '', mob: d?.mobile ?? prof?.mobile ?? '' }));
+  const [answers, setAnswers] = useState<(boolean | null)[]>(d?.answers ?? Array(10).fill(null));
+  const [credit, setCredit] = useState(d?.creditConsent ?? false);
+  const [result, setResult] = useState<ScreeningResult | null>(initialResult ?? null);
   const [products, setProducts] = useState<ApplicationInputProductsItem[]>(() => {
     const p = (params.get('products') ?? '').split(',').filter((x) => PRODUCTS.some((pp) => pp.id === x)) as ApplicationInputProductsItem[];
-    return p.length ? p : ['SME Financing'];
+    return d?.products ?? (p.length ? p : ['SME Financing']);
   });
-  const [amount, setAmount] = useState(() => { const a = Number(params.get('amount')); return a ? a.toLocaleString('en-US') : ''; });
-  const [tenor, setTenor] = useState('24');
-  const [docs, setDocs] = useState<ApplicationInputDocumentsReadyItem[]>([]);
-  const [terms, setTerms] = useState(false);
+  const [amount, setAmount] = useState(() => { const a = Number(params.get('amount')); return d?.amount ?? (a ? a.toLocaleString('en-US') : ''); });
+  const [tenor, setTenor] = useState(d?.tenor ?? '24');
+  const [docs, setDocs] = useState<ApplicationInputDocumentsReadyItem[]>(d?.documentsReady ?? []);
+  const [terms, setTerms] = useState(d?.termsConsent ?? false);
   const [saved, setSaved] = useState<Application | null>(null);
   const [advisory, setAdvisory] = useState(false);
+  const [draft, setDraft] = useState(initialDraft);
+  const newDraft = useCreateApplicationDraft();
+  const updateDraft = useUpdateApplicationDraft();
+  const [draftError, setDraftError] = useState('');
+  const draftData: ApplicationDraftInput = {
+    step: Math.min(step, 5), companyName: biz.co, authority: biz.auth, sector: biz.sec,
+    email: biz.em, mobile: biz.mob, products, amount, tenor, answers,
+    creditConsent: credit, termsConsent: terms, advantageInterest: false, documentsReady: docs,
+  };
+  const snapshot = JSON.stringify(draftData);
+  const [savedSnapshot, setSavedSnapshot] = useState(initialDraft ? JSON.stringify(initialDraft.data) : '');
+  const dirty = step !== 6 && snapshot !== savedSnapshot;
+  const savingDraft = newDraft.isPending || updateDraft.isPending;
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [dirty]);
+  const saveDraft = async (exit: boolean) => {
+    setDraftError('');
+    try {
+      const row = draft
+        ? await updateDraft.mutateAsync({ id: draft.id, data: { data: draftData, updatedAt: draft.updatedAt } })
+        : await newDraft.mutateAsync({ data: draftData });
+      setDraft(row);
+      setSavedSnapshot(snapshot);
+      qc.invalidateQueries({ queryKey: getListApplicationDraftsQueryKey() });
+      if (exit) navigate('/applications');
+      else {
+        // Only update the reload URL after the server confirms the save.
+        window.history.replaceState(window.history.state, '', `${window.location.pathname}?draft=${encodeURIComponent(row.id)}`);
+      }
+    } catch (e) { setDraftError(errorMessage(e, 'Could not save your draft. Your changes are still here; please try again.')); }
+  };
 
   const go = (n: number) => { setErr(''); setStep(n); window.scrollTo({ top: 0, behavior: 'smooth' }); };
 
@@ -69,15 +135,17 @@ export default function Apply() {
     go(4);
   };
   const submit = () => {
+    if (answers.some(a => typeof a !== 'boolean') || !credit || !result) return setErr('Complete the pre-check and credit consent first.');
     if (!terms) return setErr('Please accept the Terms and Privacy Notice.');
     setErr('');
     create.mutate({
       data: {
         companyName: biz.co.trim(), authority: biz.auth, sector: biz.sec, email: biz.em.trim(), mobile: normaliseMobile(biz.mob),
-        products, amount: amountNum, tenorMonths: Number(tenor), answers: answers as boolean[], creditConsent: true, termsConsent: true,
+        products, amount: amountNum, tenorMonths: Number(tenor), answers: answers as boolean[], creditConsent: credit, termsConsent: terms,
         documentsReady: docs,
+        ...(draft ? { draftId: draft.id, draftUpdatedAt: draft.updatedAt } : {}),
       },
-    }, { onSuccess: (a) => { setSaved(a); go(6); }, onError: (e) => setErr(errorMessage(e, 'Could not save your application.')) });
+    }, { onSuccess: (a) => { setSaved(a); go(6); qc.invalidateQueries({ queryKey: getListApplicationDraftsQueryKey() }); }, onError: (e) => setErr(errorMessage(e, 'Could not save your application.')) });
   };
 
   const progressIdx = Math.min(step, 5);
@@ -100,6 +168,15 @@ export default function Apply() {
       </div>
 
       <div className="mx-auto max-w-[880px] px-6 py-12">
+        <fieldset disabled={savingDraft || create.isPending || screen.isPending}>
+        {step < 6 && <div className="mb-6 rounded-xl border border-input bg-card p-4" data-testid="draft-controls">
+          <p className="text-sm" role="status">{dirty ? 'Unsaved changes. Save a draft before leaving to resume on any device.' : 'Draft saved to your account.'} Drafts are unfinished, not submitted applications or passed pre-checks.</p>
+          {draftError && <p role="alert" className="mt-2 text-sm text-destructive">{draftError}</p>}
+          <div className="mt-3 flex flex-wrap gap-4">
+            <button disabled={savingDraft || create.isPending} onClick={() => saveDraft(false)} className="font-semibold underline disabled:opacity-50" data-testid="button-save-draft">{savingDraft ? 'Saving draft…' : 'Save draft'}</button>
+            <button disabled={savingDraft || create.isPending} onClick={() => saveDraft(true)} className="font-semibold underline disabled:opacity-50" data-testid="button-save-draft-exit">Save draft and exit</button>
+          </div>
+        </div>}
         <div key={step} className="animate-in fade-in slide-in-from-bottom-3 duration-500">
           {step === 0 && (
             <Card eyebrow="Step 1 of 6" title="About your business" sub={prof ? <>Prefilled from your <Link href="/profile" className="font-semibold underline decoration-sun decoration-[3px] underline-offset-2">business profile</Link>. Changes here apply to this application only.</> : <>Basic details so we can screen against the right financiers. Save a <Link href="/profile" className="font-semibold underline decoration-sun decoration-[3px] underline-offset-2">business profile</Link> to skip this next time.</>}>
@@ -128,7 +205,7 @@ export default function Apply() {
                     <div className="flex gap-2">
                       {[true, false].map((v) => (
                         <button key={String(v)} type="button" aria-pressed={answers[i] === v}
-                          onClick={() => { const n = [...answers]; n[i] = v; setAnswers(n); }}
+                          onClick={() => { const n = [...answers]; n[i] = v; setAnswers(n); setResult(null); }}
                           className={cn('min-w-[84px] rounded-full border-[1.5px] px-5 py-2 text-sm font-semibold transition-colors', answers[i] === v ? 'border-ink bg-ink text-paper' : 'border-input bg-card hover:border-ink')}
                           data-testid={`button-q${i}-${v ? 'yes' : 'no'}`}>{v ? 'Yes' : 'No'}</button>
                       ))}
@@ -137,7 +214,7 @@ export default function Apply() {
                 ))}
               </div>
               <label className="mt-4 flex cursor-pointer gap-3 rounded-xl bg-sand p-4 text-[14px]">
-                <input type="checkbox" className="mt-1 h-4 w-4 accent-ink" checked={credit} onChange={(e) => setCredit(e.target.checked)} data-testid="checkbox-credit-consent" />
+                <input type="checkbox" className="mt-1 h-4 w-4 accent-ink" checked={credit} onChange={(e) => { setCredit(e.target.checked); setResult(null); }} data-testid="checkbox-credit-consent" />
                 <span>I consent to Bluebay Financial Services LLC obtaining a credit report on the business and its owners from the UAE credit bureau for the purpose of this pre-check.<span className="mt-1 block text-[12.5px] text-stone">In this version no credit report is actually retrieved. Screening uses only your answers.</span></span>
               </label>
               <Footer err={err}>
@@ -221,7 +298,7 @@ export default function Apply() {
               </label>
               <Footer err={err}>
                 <Back onClick={() => go(4)} />
-                <Next onClick={submit} disabled={create.isPending} testid="button-save-application">{create.isPending ? <><Loader2 className="h-4 w-4 animate-spin" />Saving</> : 'Save application'}</Next>
+                <Next onClick={submit} disabled={create.isPending || savingDraft} testid="button-save-application">{create.isPending ? <><Loader2 className="h-4 w-4 animate-spin" />Saving</> : 'Save application'}</Next>
               </Footer>
             </Card>
           )}
@@ -253,6 +330,7 @@ export default function Apply() {
             </div>
           )}
         </div>
+        </fieldset>
       </div>
       <InterestDialog kind="advisory" open={advisory} onOpenChange={setAdvisory} defaults={{ companyName: biz.co, email: biz.em }} />
     </PageShell>

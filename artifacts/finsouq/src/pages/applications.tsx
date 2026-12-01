@@ -21,6 +21,8 @@ import { cn } from '@/lib/utils';
 import { STATUS } from '@/lib/status';
 import { useMe } from '@/lib/account';
 
+import { ApplicationDrafts } from '@/components/application-drafts';
+
 export default function Applications() {
   const me = useMe();
   const { data, isLoading, isError, error, refetch, isFetching } = useListApplications({ query: { queryKey: getListApplicationsQueryKey(), refetchOnMount: 'always', staleTime: 15_000 } });
@@ -95,6 +97,8 @@ export default function Applications() {
           <Lock className="mt-0.5 h-4 w-4 flex-none" />
           <p>Applications are tied to your FinSOUQ account. FinSOUQ staff may move an application through review stages; that is workflow, not a credit decision. Financier matching is criteria-based: open an application's matching checklist to see programmes whose rules you meet. Only financiers you select, with your consent, are queued for FinSOUQ staff to forward manually. No approval is guaranteed, no credit report is retrieved and no payments are connected.</p>
         </div>
+
+        <ApplicationDrafts key={me.id} />
 
         {isLoading && (
           <div className="space-y-4" aria-busy="true" aria-label="Loading applications">
