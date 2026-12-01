@@ -2616,6 +2616,9 @@ export const getCreateApplicationDraftUrl = () => {
   return `/api/application-drafts`
 }
 
+/**
+ * Retries with the same Idempotency-Key return the same account-owned draft without changing its contents.
+ */
 export const createApplicationDraft = async (applicationDraftInput: ApplicationDraftInput, options?: Parameters<typeof customFetch>[1]): Promise<ApplicationDraft> => {
 
     const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
@@ -2647,7 +2650,7 @@ return customFetch<ApplicationDraft>(getCreateApplicationDraftUrl(),
 
 export const getCreateApplicationDraftMutationKey = () => ['createApplicationDraft'] as const;
 
-export const getCreateApplicationDraftMutationOptions = <TError = ErrorType<unknown>,
+export const getCreateApplicationDraftMutationOptions = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createApplicationDraft>>, TError,CreateApplicationDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createApplicationDraft>>, TError,CreateApplicationDraftMutationVariables, TContext> => {
 
@@ -2676,10 +2679,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type CreateApplicationDraftMutationResult = NonNullable<Awaited<ReturnType<typeof createApplicationDraft>>>
     export type CreateApplicationDraftMutationBody = BodyType<ApplicationDraftInput>
-    export type CreateApplicationDraftMutationError = ErrorType<unknown>
+    export type CreateApplicationDraftMutationError = ErrorType<void>
     export type CreateApplicationDraftMutationVariables = {data: BodyType<ApplicationDraftInput>}
 
-    export const useCreateApplicationDraft = <TError = ErrorType<unknown>,
+    export const useCreateApplicationDraft = <TError = ErrorType<void>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createApplicationDraft>>, TError,CreateApplicationDraftMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof createApplicationDraft>>,

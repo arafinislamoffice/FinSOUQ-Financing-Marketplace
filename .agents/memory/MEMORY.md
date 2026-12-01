@@ -1,2 +1,3 @@
 - [FinSOUQ Advantage independence](advantage-independence.md) — Advantage is a separate service and must never influence facility matching or referrals.
 - [Resuming draft forms](draft-form-freshness.md) — a stale React Query snapshot can silently initialize a resumed form before its fresh request completes.
+- [Draft persistence boundary](draft-persistence-boundary.md) — keep durable drafts account-scoped on the server; offline browser persistence needs a separate privacy decision.

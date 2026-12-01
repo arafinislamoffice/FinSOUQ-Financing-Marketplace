@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link, useSearch, useLocation } from 'wouter';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   useScreenBusiness, useCreateApplication, getListApplicationsQueryKey,
-  getApplicationDraft, screenBusiness, useCreateApplicationDraft, useUpdateApplicationDraft,
+  getApplicationDraft, screenBusiness,
   getListApplicationDraftsQueryKey, type ApplicationDraft, type ApplicationDraftInput,
   type ScreeningResult, type Application, type ApplicationInputProductsItem, type ApplicationInputDocumentsReadyItem,
 } from '@workspace/api-client-react';
@@ -14,6 +14,8 @@ import { STATUS, normaliseMobile } from '@/lib/status';
 import { InterestDialog } from '@/components/interest-dialog';
 import { AUTHORITIES, SECTORS, QUESTIONS, PRODUCTS, DOCUMENTS, errorMessage, fmtAED } from '@/lib/content';
 import { cn } from '@/lib/utils';
+import { useDraftAutosave } from '@/lib/use-draft-autosave';
+import { useUnsavedNavigation } from '@/lib/use-unsaved-navigation';
 
 const STEPS = ['Business', 'Pre-screen', 'Result', 'Financing', 'Checklist', 'Confirm'];
 const field = 'w-full rounded-[10px] border-[1.5px] border-input bg-card px-3.5 py-3 text-[15px] outline-none transition-colors focus:border-ink';
@@ -21,11 +23,18 @@ const label = 'mb-1.5 block text-[12px] font-bold uppercase tracking-[0.08em] te
 
 export default function Apply() {
   const me = useMe();
+  return <AccountApplication key={me.id} />;
+}
+
+function AccountApplication() {
+  const me = useMe();
   const search = useSearch();
   const draftId = new URLSearchParams(search).get('draft');
+  const createdDraftId = useRef<string | null>(null);
+  const createdHere = !!draftId && draftId === createdDraftId.current;
   const load = useQuery({
     queryKey: ['resume-application-draft', me.id, draftId],
-    enabled: !!draftId,
+    enabled: !!draftId && !createdHere,
     staleTime: 0,
     refetchOnMount: 'always',
     refetchOnWindowFocus: false,
@@ -40,14 +49,14 @@ export default function Apply() {
       return { draft, result };
     },
   });
-  if (draftId && load.isError) return <GateMessage title="Could not open this draft." body={errorMessage(load.error)} action={<button onClick={() => load.refetch()} className="font-semibold underline">Try again</button>} />;
+  if (draftId && !createdHere && load.isError) return <GateMessage title="Could not open this draft." body={errorMessage(load.error)} action={<button onClick={() => load.refetch()} className="font-semibold underline">Try again</button>} />;
   // A form initializes its local edits only once. Do not mount it from a stale
   // cached snapshot while the fresh server copy is still being fetched.
-  if (draftId && (load.isFetching || !load.data)) return <PageShell><div className="mx-auto max-w-[880px] p-12" aria-busy="true">Loading your saved draft…</div></PageShell>;
-  return <ApplicationForm key={`${me.id}:${draftId ?? 'new'}`} initialDraft={draftId ? load.data?.draft : undefined} initialResult={draftId ? load.data?.result : null} />;
+  if (draftId && !createdHere && (load.isFetching || !load.data)) return <PageShell><div className="mx-auto max-w-[880px] p-12" aria-busy="true">Loading your saved draft…</div></PageShell>;
+  return <ApplicationForm key={createdHere ? 'new' : draftId ?? 'new'} initialDraft={createdHere ? undefined : load.data?.draft} initialResult={createdHere ? null : load.data?.result} onDraftCreated={id => { createdDraftId.current = id; }} />;
 }
 
-function ApplicationForm({ initialDraft, initialResult }: { initialDraft?: ApplicationDraft; initialResult?: ScreeningResult | null }) {
+function ApplicationForm({ initialDraft, initialResult, onDraftCreated }: { initialDraft?: ApplicationDraft; initialResult?: ScreeningResult | null; onDraftCreated: (id: string) => void }) {
   const search = useSearch();
   const [, navigate] = useLocation();
   const params = useMemo(() => new URLSearchParams(search), [search]);
@@ -74,39 +83,37 @@ function ApplicationForm({ initialDraft, initialResult }: { initialDraft?: Appli
   const [terms, setTerms] = useState(d?.termsConsent ?? false);
   const [saved, setSaved] = useState<Application | null>(null);
   const [advisory, setAdvisory] = useState(false);
-  const [draft, setDraft] = useState(initialDraft);
-  const newDraft = useCreateApplicationDraft();
-  const updateDraft = useUpdateApplicationDraft();
-  const [draftError, setDraftError] = useState('');
+  const [manualAction, setManualAction] = useState(false);
   const draftData: ApplicationDraftInput = {
     step: Math.min(step, 5), companyName: biz.co, authority: biz.auth, sector: biz.sec,
     email: biz.em, mobile: biz.mob, products, amount, tenor, answers,
     creditConsent: credit, termsConsent: terms, advantageInterest: false, documentsReady: docs,
   };
-  const snapshot = JSON.stringify(draftData);
-  const [savedSnapshot, setSavedSnapshot] = useState(initialDraft ? JSON.stringify(initialDraft.data) : '');
-  const dirty = step !== 6 && snapshot !== savedSnapshot;
-  const savingDraft = newDraft.isPending || updateDraft.isPending;
-  useEffect(() => {
-    const warn = (e: BeforeUnloadEvent) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } };
-    window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
-  }, [dirty]);
+  const autosave = useDraftAutosave({
+    data: draftData, initialDraft, ownerId: me.id,
+    onCreated: id => {
+      // Adopt the URL without remounting the live form or losing edits made
+      // while the first save was in flight.
+      onDraftCreated(id);
+      const url = new URL(window.location.href);
+      url.searchParams.set('draft', id);
+      allowNavigation(() => window.history.replaceState(window.history.state, '', url));
+    },
+  });
+  const savingDraft = autosave.saving;
+  const allowNavigation = useUnsavedNavigation(step !== 6 && (autosave.dirty || savingDraft || manualAction));
   const saveDraft = async (exit: boolean) => {
-    setDraftError('');
+    if (manualAction) return;
+    setManualAction(true);
+    autosave.pause();
     try {
-      const row = draft
-        ? await updateDraft.mutateAsync({ id: draft.id, data: { data: draftData, updatedAt: draft.updatedAt } })
-        : await newDraft.mutateAsync({ data: draftData });
-      setDraft(row);
-      setSavedSnapshot(snapshot);
-      qc.invalidateQueries({ queryKey: getListApplicationDraftsQueryKey() });
-      if (exit) navigate('/applications');
-      else {
-        // Only update the reload URL after the server confirms the save.
-        window.history.replaceState(window.history.state, '', `${window.location.pathname}?draft=${encodeURIComponent(row.id)}`);
+      if (await autosave.flush()) {
+        if (exit) allowNavigation(() => navigate('/applications'));
       }
-    } catch (e) { setDraftError(errorMessage(e, 'Could not save your draft. Your changes are still here; please try again.')); }
+    } finally {
+      autosave.resume();
+      setManualAction(false);
+    }
   };
 
   const go = (n: number) => { setErr(''); setStep(n); window.scrollTo({ top: 0, behavior: 'smooth' }); };
@@ -134,10 +141,21 @@ function ApplicationForm({ initialDraft, initialResult }: { initialDraft?: Appli
     if (!Number.isInteger(t) || t < 1 || t > 120) return setErr('Tenor must be between 1 and 120 months.');
     go(4);
   };
-  const submit = () => {
+  const submit = async () => {
     if (answers.some(a => typeof a !== 'boolean') || !credit || !result) return setErr('Complete the pre-check and credit consent first.');
     if (!terms) return setErr('Please accept the Terms and Privacy Notice.');
+    if (manualAction) return;
     setErr('');
+    setManualAction(true);
+    autosave.pause();
+    // Finish pending saves before using the draft revision for submission.
+    // A failed/conflicting save never turns into a new submitted application.
+    if (!await autosave.flush()) {
+      setManualAction(false);
+      autosave.resume();
+      return;
+    }
+    const draft = autosave.getDraft();
     create.mutate({
       data: {
         companyName: biz.co.trim(), authority: biz.auth, sector: biz.sec, email: biz.em.trim(), mobile: normaliseMobile(biz.mob),
@@ -145,7 +163,10 @@ function ApplicationForm({ initialDraft, initialResult }: { initialDraft?: Appli
         documentsReady: docs,
         ...(draft ? { draftId: draft.id, draftUpdatedAt: draft.updatedAt } : {}),
       },
-    }, { onSuccess: (a) => { setSaved(a); go(6); qc.invalidateQueries({ queryKey: getListApplicationDraftsQueryKey() }); }, onError: (e) => setErr(errorMessage(e, 'Could not save your application.')) });
+    }, {
+      onSuccess: (a) => { setSaved(a); go(6); setManualAction(false); qc.invalidateQueries({ queryKey: getListApplicationDraftsQueryKey() }); },
+      onError: (e) => { setErr(errorMessage(e, 'Could not save your application.')); setManualAction(false); autosave.resume(); },
+    });
   };
 
   const progressIdx = Math.min(step, 5);
@@ -168,13 +189,14 @@ function ApplicationForm({ initialDraft, initialResult }: { initialDraft?: Appli
       </div>
 
       <div className="mx-auto max-w-[880px] px-6 py-12">
-        <fieldset disabled={savingDraft || create.isPending || screen.isPending}>
+        <fieldset disabled={manualAction || create.isPending || screen.isPending}>
         {step < 6 && <div className="mb-6 rounded-xl border border-input bg-card p-4" data-testid="draft-controls">
-          <p className="text-sm" role="status">{dirty ? 'Unsaved changes. Save a draft before leaving to resume on any device.' : 'Draft saved to your account.'} Drafts are unfinished, not submitted applications or passed pre-checks.</p>
-          {draftError && <p role="alert" className="mt-2 text-sm text-destructive">{draftError}</p>}
+          <p className="text-sm" role="status" aria-live="polite" data-testid="draft-save-status">{autosave.status} Drafts are unfinished, not submitted applications or passed pre-checks.</p>
+          {autosave.error && <p role="alert" className="mt-2 text-sm text-destructive">{autosave.error}</p>}
           <div className="mt-3 flex flex-wrap gap-4">
-            <button disabled={savingDraft || create.isPending} onClick={() => saveDraft(false)} className="font-semibold underline disabled:opacity-50" data-testid="button-save-draft">{savingDraft ? 'Saving draft…' : 'Save draft'}</button>
-            <button disabled={savingDraft || create.isPending} onClick={() => saveDraft(true)} className="font-semibold underline disabled:opacity-50" data-testid="button-save-draft-exit">Save draft and exit</button>
+            <button disabled={savingDraft || create.isPending || autosave.blocked} onClick={() => saveDraft(false)} className="font-semibold underline disabled:opacity-50" data-testid="button-save-draft">{savingDraft ? 'Saving draft…' : autosave.error && !autosave.blocked ? 'Retry save' : 'Save draft'}</button>
+            <button disabled={savingDraft || create.isPending || autosave.blocked} onClick={() => saveDraft(true)} className="font-semibold underline disabled:opacity-50" data-testid="button-save-draft-exit">Save draft and exit</button>
+            {autosave.blocked && <button onClick={() => window.location.reload()} className="font-semibold underline" data-testid="button-reload-draft">Reload saved version</button>}
           </div>
         </div>}
         <div key={step} className="animate-in fade-in slide-in-from-bottom-3 duration-500">

@@ -1706,6 +1706,14 @@ export const ListApplicationDraftsResponseItem = zod.object({
 export const ListApplicationDraftsResponse = zod.array(ListApplicationDraftsResponseItem)
 
 
+/**
+ * Retries with the same Idempotency-Key return the same account-owned draft without changing its contents.
+ */
+export const CreateApplicationDraftHeader = zod.object({
+  "Idempotency-Key": zod.uuid().optional(),
+  "X-Draft-Account": zod.string().optional().describe('Reject the save if the signed-in account changed since editing began.')
+})
+
 export const createApplicationDraftBodyStepMin = 0;
 export const createApplicationDraftBodyStepMax = 5;
 
@@ -1853,6 +1861,10 @@ export const GetApplicationDraftResponse = zod.object({
 
 export const UpdateApplicationDraftParams = zod.object({
   "id": zod.uuid()
+})
+
+export const UpdateApplicationDraftHeader = zod.object({
+  "X-Draft-Account": zod.string().optional().describe('Reject the save if the signed-in account changed since editing began.')
 })
 
 export const updateApplicationDraftBodyDataStepMin = 0;

@@ -376,6 +376,15 @@ paths:
                 items: { $ref: "#/components/schemas/ApplicationDraft" }
     post:
       operationId: createApplicationDraft
+      description: Retries with the same Idempotency-Key return the same account-owned draft without changing its contents.
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          schema: { type: string, format: uuid }
+        - in: header
+          name: X-Draft-Account
+          description: Reject the save if the signed-in account changed since editing began.
+          schema: { type: string }
       requestBody:
         required: true
         content:
@@ -387,6 +396,9 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ApplicationDraft" }
+        "400": { description: Invalid draft fields or save key }
+        "403": { description: The signed-in account changed }
+        "409": { description: The save key cannot be reused }
   /application-drafts/{id}:
     parameters:
       - in: path
@@ -404,6 +416,11 @@ paths:
         "404": { description: Draft not found in your account }
     put:
       operationId: updateApplicationDraft
+      parameters:
+        - in: header
+          name: X-Draft-Account
+          description: Reject the save if the signed-in account changed since editing began.
+          schema: { type: string }
       requestBody:
         required: true
         content:
@@ -415,6 +432,7 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ApplicationDraft" }
+        "403": { description: The signed-in account changed }
         "404": { description: Draft not found in your account }
         "409": { description: Draft changed on another device; reload before editing }
     delete:

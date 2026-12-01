@@ -5,6 +5,7 @@ import { useAuth, useClerk } from '@clerk/react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAccount, isStaff } from '@/lib/account';
 import { cn } from '@/lib/utils';
+import { requestSignOut } from '@/lib/sign-out-guard';
 
 export function Logo({ className }: { className?: string }) {
   return <span className={cn('logo-mask h-[26px]', className)} role="img" aria-label="FinSOUQ" />;
@@ -156,7 +157,12 @@ function useSignOut() {
   const { signOut } = useClerk();
   const qc = useQueryClient();
   const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-  return () => { qc.clear(); void signOut({ redirectUrl: base || '/' }); };
+  return () => {
+    if (!requestSignOut()) return false;
+    qc.clear();
+    void signOut({ redirectUrl: base || '/' });
+    return true;
+  };
 }
 
 const pill = 'hidden rounded-full border-[1.5px] border-ink px-4 py-2 text-[14px] font-semibold transition-transform hover:-translate-y-px sm:inline-flex';
@@ -201,7 +207,7 @@ function MobileAuthLinks({ close }: { close: () => void }) {
       <Link href="/apply" onClick={close} className={cls}>New pre-check</Link>
       <Link href="/advantage" onClick={close} className={cls}>FinSOUQ Advantage</Link>
       {isStaff(data) && <Link href="/staff" onClick={close} className={cls}>Staff console</Link>}
-      <button onClick={() => { close(); out(); }} className={cn(cls, 'w-full text-left')} data-testid="button-logout-mobile">Log out</button>
+      <button onClick={() => { if (out()) close(); }} className={cn(cls, 'w-full text-left')} data-testid="button-logout-mobile">Log out</button>
     </>
   );
 }

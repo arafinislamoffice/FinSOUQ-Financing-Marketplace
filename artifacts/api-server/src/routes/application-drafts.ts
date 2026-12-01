@@ -13,6 +13,14 @@ export const serializeDraft = (row: ApplicationDraftRecord) => GetApplicationDra
 });
 const router: IRouter = Router();
 router.use("/application-drafts", requireAccount);
+router.use("/application-drafts", (req, res, next) => {
+  const expectedAccount = req.get("X-Draft-Account");
+  if (expectedAccount !== undefined && expectedAccount !== accountContext(res).account.id) {
+    res.status(403).json({ error: "Your account changed. Return to the original account before saving these edits." });
+    return;
+  }
+  next();
+});
 
 router.get("/application-drafts", async (_req, res): Promise<void> => {
   const { account } = accountContext(res);
@@ -24,10 +32,19 @@ router.post("/application-drafts", async (req, res): Promise<void> => {
   const parsed = CreateApplicationDraftBody.safeParse(req.body);
   if (!parsed.success) { res.status(400).json({ error: "Invalid draft fields." }); return; }
   const { account } = accountContext(res);
+  const key = req.get("Idempotency-Key");
+  if (key !== undefined && !GetApplicationDraftParams.safeParse({ id: key }).success) {
+    res.status(400).json({ error: "Invalid draft save key." }); return;
+  }
+  // Reusing the draft primary key makes a retry atomic, including concurrent
+  // retries after a lost response. Never update an existing row here.
+  const id = key ?? randomUUID();
   const [row] = await db.insert(drafts).values({
-    id: randomUUID(), applicantId: account.id, payload: parsed.data,
-  }).returning();
-  res.status(201).json(serializeDraft(row));
+    id, applicantId: account.id, payload: parsed.data,
+  }).onConflictDoNothing({ target: drafts.id }).returning();
+  const existing = row ?? (await db.select().from(drafts).where(and(eq(drafts.id, id), eq(drafts.applicantId, account.id))))[0];
+  if (!existing) { res.status(409).json({ error: "This save key cannot be reused. Reopen your application." }); return; }
+  res.status(201).json(serializeDraft(existing));
 });
 
 router.get("/application-drafts/:id", async (req, res): Promise<void> => {
