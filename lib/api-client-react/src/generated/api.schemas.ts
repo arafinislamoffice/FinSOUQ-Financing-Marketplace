@@ -332,6 +332,53 @@ export interface ApplicantPage {
   pageSize: number;
 }
 
+export type StaffExportFilterKind = typeof StaffExportFilterKind[keyof typeof StaffExportFilterKind];
+
+
+export const StaffExportFilterKind = {
+  applicants: 'applicants',
+  applications: 'applications',
+} as const;
+
+/**
+ * Only valid for application exports
+ */
+export type StaffExportFilterStatus = typeof StaffExportFilterStatus[keyof typeof StaffExportFilterStatus];
+
+
+export const StaffExportFilterStatus = {
+  intake_saved: 'intake_saved',
+  not_eligible: 'not_eligible',
+  withdrawn: 'withdrawn',
+  under_review: 'under_review',
+  awaiting_information: 'awaiting_information',
+  ready_for_matching: 'ready_for_matching',
+  closed: 'closed',
+} as const;
+
+export interface StaffExportFilter {
+  kind: StaffExportFilterKind;
+  /** @maxLength 200 */
+  search?: string;
+  /** Only valid for application exports */
+  status?: StaffExportFilterStatus;
+}
+
+export type StaffExportConfirmation = StaffExportFilter & {
+  /**
+     * @minimum 1
+     * @maximum 10000
+     */
+  expectedCount: number;
+};
+
+export interface StaffExportPreview {
+  /** @minimum 0 */
+  count: number;
+  maxRecords: number;
+  columns: string[];
+}
+
 export type StaffApplication = Application & ({
   /** @nullable */
   applicantId: string | null;

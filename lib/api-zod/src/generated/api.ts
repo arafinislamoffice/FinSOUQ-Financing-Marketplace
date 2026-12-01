@@ -1252,6 +1252,50 @@ export const ClaimBrowserApplicationsResponse = zod.object({
 })
 
 
+/**
+ * Staff/admin only. Counts all matching records across pages; excludes internal notes and credentials.
+ */
+export const previewStaffExportBodySearchMax = 200;
+
+
+
+export const PreviewStaffExportBody = zod.object({
+  "kind": zod.enum(['applicants', 'applications']),
+  "search": zod.string().max(previewStaffExportBodySearchMax).optional(),
+  "status": zod.enum(['intake_saved', 'not_eligible', 'withdrawn', 'under_review', 'awaiting_information', 'ready_for_matching', 'closed']).optional().describe('Only valid for application exports')
+})
+
+export const previewStaffExportResponseCountMin = 0;
+
+
+
+export const PreviewStaffExportResponse = zod.object({
+  "count": zod.int().min(previewStaffExportResponseCountMin),
+  "maxRecords": zod.int(),
+  "columns": zod.array(zod.string())
+})
+
+
+/**
+ * Staff/admin only. Audits CSV generation before sending; formula-safe cells, no internal notes. No partial exports.
+ */
+export const downloadStaffExportBodyOneSearchMax = 200;
+
+export const downloadStaffExportBodyTwoExpectedCountMax = 10000;
+
+
+
+export const DownloadStaffExportBody = zod.object({
+  "kind": zod.enum(['applicants', 'applications']),
+  "search": zod.string().max(downloadStaffExportBodyOneSearchMax).optional(),
+  "status": zod.enum(['intake_saved', 'not_eligible', 'withdrawn', 'under_review', 'awaiting_information', 'ready_for_matching', 'closed']).optional().describe('Only valid for application exports')
+}).and(zod.object({
+  "expectedCount": zod.int().min(1).max(downloadStaffExportBodyTwoExpectedCountMax)
+}))
+
+export const DownloadStaffExportResponse = zod.unknown()
+
+
 export const listStaffApplicantsQuerySearchMax = 200;
 
 export const listStaffApplicantsQueryPageDefault = 1;

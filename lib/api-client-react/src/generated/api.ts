@@ -64,6 +64,9 @@ import type {
   StaffApplication,
   StaffApplicationPage,
   StaffApplicationUpdate,
+  StaffExportConfirmation,
+  StaffExportFilter,
+  StaffExportPreview,
   StaffReferral
 } from './api.schemas';
 
@@ -1683,6 +1686,176 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
         TContext
       > => {
       return useMutation(getClaimBrowserApplicationsMutationOptions(options), queryClient);
+    }
+
+export const getPreviewStaffExportUrl = () => {
+
+
+
+
+  return `/api/staff/exports/preview`
+}
+
+/**
+ * Staff/admin only. Counts all matching records across pages; excludes internal notes and credentials.
+ */
+export const previewStaffExport = async (staffExportFilter: StaffExportFilter, options?: Parameters<typeof customFetch>[1]): Promise<StaffExportPreview> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<StaffExportPreview>(getPreviewStaffExportUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(staffExportFilter)
+  }
+);}
+
+
+
+
+
+export const getPreviewStaffExportMutationKey = () => ['previewStaffExport'] as const;
+
+export const getPreviewStaffExportMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewStaffExport>>, TError,PreviewStaffExportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof previewStaffExport>>, TError,PreviewStaffExportMutationVariables, TContext> => {
+
+const mutationKey = getPreviewStaffExportMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof previewStaffExport>>, PreviewStaffExportMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  previewStaffExport(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type PreviewStaffExportMutationResult = NonNullable<Awaited<ReturnType<typeof previewStaffExport>>>
+    export type PreviewStaffExportMutationBody = BodyType<StaffExportFilter>
+    export type PreviewStaffExportMutationError = ErrorType<void>
+    export type PreviewStaffExportMutationVariables = {data: BodyType<StaffExportFilter>}
+
+    export const usePreviewStaffExport = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof previewStaffExport>>, TError,PreviewStaffExportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof previewStaffExport>>,
+        TError,
+        PreviewStaffExportMutationVariables,
+        TContext
+      > => {
+      return useMutation(getPreviewStaffExportMutationOptions(options), queryClient);
+    }
+
+export const getDownloadStaffExportUrl = () => {
+
+
+
+
+  return `/api/staff/exports/download`
+}
+
+/**
+ * Staff/admin only. Audits CSV generation before sending; formula-safe cells, no internal notes. No partial exports.
+ */
+export const downloadStaffExport = async (staffExportConfirmation: StaffExportConfirmation, options?: Parameters<typeof customFetch>[1]): Promise<Blob> => {
+
+    const getHeaders = (h?: NonNullable<RequestInit['headers']>): Record<string, string | readonly string[]> => {
+    if (!h) return {};
+    if (h instanceof Headers) return Object.fromEntries(h.entries());
+    if (Symbol.iterator in h) {
+      return Object.fromEntries(
+        Array.from(h as Iterable<Iterable<string>>, (entry) => Array.from(entry) as [string, string]),
+      );
+    }
+    const headers: Record<string, string | readonly string[]> = {};
+    for (const [name, value] of Object.entries<string | readonly string[] | undefined>(h)) {
+      if (value !== undefined) headers[name] = value;
+    }
+    return headers;
+  };
+return customFetch<Blob>(getDownloadStaffExportUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...getHeaders(options?.headers) },
+    body: JSON.stringify(staffExportConfirmation)
+  }
+);}
+
+
+
+
+
+export const getDownloadStaffExportMutationKey = () => ['downloadStaffExport'] as const;
+
+export const getDownloadStaffExportMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof downloadStaffExport>>, TError,DownloadStaffExportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof downloadStaffExport>>, TError,DownloadStaffExportMutationVariables, TContext> => {
+
+const mutationKey = getDownloadStaffExportMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof downloadStaffExport>>, DownloadStaffExportMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  downloadStaffExport(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DownloadStaffExportMutationResult = NonNullable<Awaited<ReturnType<typeof downloadStaffExport>>>
+    export type DownloadStaffExportMutationBody = BodyType<StaffExportConfirmation>
+    export type DownloadStaffExportMutationError = ErrorType<void>
+    export type DownloadStaffExportMutationVariables = {data: BodyType<StaffExportConfirmation>}
+
+    export const useDownloadStaffExport = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof downloadStaffExport>>, TError,DownloadStaffExportMutationVariables, TContext>, request?: SecondParameter<typeof customFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof downloadStaffExport>>,
+        TError,
+        DownloadStaffExportMutationVariables,
+        TContext
+      > => {
+      return useMutation(getDownloadStaffExportMutationOptions(options), queryClient);
     }
 
 export const getListStaffApplicantsUrl = (params?: ListStaffApplicantsParams,) => {

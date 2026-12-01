@@ -230,6 +230,44 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ClaimReceipt" }
+  /staff/exports/preview:
+    post:
+      operationId: previewStaffExport
+      description: Staff/admin only. Counts all matching records across pages; excludes internal notes and credentials.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StaffExportFilter" }
+      responses:
+        "200":
+          description: Current count, fixed column allowlist and download limit
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StaffExportPreview" }
+        "400": { description: Invalid filters }
+        "401": { description: Sign-in required }
+        "403": { description: Staff or administrator access required }
+  /staff/exports/download:
+    post:
+      operationId: downloadStaffExport
+      description: Staff/admin only. Audits CSV generation before sending; formula-safe cells, no internal notes. No partial exports.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StaffExportConfirmation" }
+      responses:
+        "200":
+          description: UTF-8 CSV attachment with Content-Disposition and Cache-Control no-store
+          content:
+            text/csv:
+              schema: { type: string, format: binary }
+        "400": { description: Invalid filters or confirmation }
+        "401": { description: Sign-in required }
+        "403": { description: Staff or administrator access required }
+        "409": { description: Record count changed; preview and confirm again }
+        "422": { description: No records or too many records; narrow the filters }
   /staff/applicants:
     get:
       operationId: listStaffApplicants
@@ -655,6 +693,32 @@ components:
         total: { type: integer }
         page: { type: integer }
         pageSize: { type: integer }
+    StaffExportFilter:
+      type: object
+      required: [kind]
+      properties:
+        kind: { type: string, enum: [applicants, applications] }
+        search: { type: string, maxLength: 200 }
+        status:
+          type: string
+          enum: [intake_saved, not_eligible, withdrawn, under_review, awaiting_information, ready_for_matching, closed]
+          description: Only valid for application exports
+    StaffExportConfirmation:
+      allOf:
+        - $ref: "#/components/schemas/StaffExportFilter"
+        - type: object
+          required: [expectedCount]
+          properties:
+            expectedCount: { type: integer, minimum: 1, maximum: 10000 }
+    StaffExportPreview:
+      type: object
+      required: [count, maxRecords, columns]
+      properties:
+        count: { type: integer, minimum: 0 }
+        maxRecords: { type: integer }
+        columns:
+          type: array
+          items: { type: string }
     StaffApplication:
       allOf:
         - { $ref: "#/components/schemas/Application" }

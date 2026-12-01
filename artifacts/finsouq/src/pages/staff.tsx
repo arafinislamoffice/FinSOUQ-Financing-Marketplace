@@ -3,7 +3,7 @@ import { Link, useSearch, useLocation } from 'wouter';
 import { format } from 'date-fns';
 import {
   useListStaffApplications, getListStaffApplicationsQueryKey, useListStaffApplicants, getListStaffApplicantsQueryKey,
-  useListStaffInterests, getListStaffInterestsQueryKey, type StaffApplication,
+  useListStaffInterests, getListStaffInterestsQueryKey, type StaffApplication, type ApplicationStatus,
 } from '@workspace/api-client-react';
 import { ArrowUpRight, PencilLine } from 'lucide-react';
 import { PageShell } from '@/components/site';
@@ -12,6 +12,7 @@ import { fmtAED } from '@/lib/content';
 import { STATUS, STATUS_KEYS } from '@/lib/status';
 import { cn } from '@/lib/utils';
 import { StaffConsoleLinks } from '@/components/staff-nav';
+import { StaffExport } from '@/components/staff-export';
 import { liveQuery, StatusPill, SearchBox, Pager, TableSkeleton, ErrorPanel, EmptyPanel, StaffApplicationEditor } from '@/components/staff-kit';
 
 const TABS = [['applications', 'Applications'], ['applicants', 'Applicants'], ['interests', 'Saved interests']] as const;
@@ -58,7 +59,7 @@ export default function Staff() {
 
 function ApplicationsTab() {
   const [q, setQ] = useState('');
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState<ApplicationStatus | ''>('');
   const [page, setPage] = useState(1);
   const search = useDebounced(q);
   useEffect(() => setPage(1), [search, status]);
@@ -69,10 +70,12 @@ function ApplicationsTab() {
     <>
       <div className="mb-5 flex flex-wrap items-center gap-3">
         <SearchBox value={q} onChange={setQ} placeholder="Search reference, company, email" testid="input-search-applications" />
-        <select value={status} onChange={(e) => setStatus(e.target.value)} className="rounded-full border-[1.5px] border-input bg-card px-4 py-2.5 text-[14px] font-semibold outline-none focus:border-ink" data-testid="select-status-filter">
+        <select value={status} onChange={(e) => setStatus(e.target.value as ApplicationStatus | '')} className="rounded-full border-[1.5px] border-input bg-card px-4 py-2.5 text-[14px] font-semibold outline-none focus:border-ink" data-testid="select-status-filter">
           <option value="">All statuses</option>
           {STATUS_KEYS.map((k) => <option key={k} value={k}>{STATUS[k].label}</option>)}
         </select>
+        <StaffExport filters={{ kind: 'applications', search: search || undefined, status: status || undefined }}
+          disabled={!data || isError || isFetching || q.trim() !== search} />
       </div>
       {isLoading ? <TableSkeleton /> : isError ? <ErrorPanel error={error} onRetry={() => refetch()} fetching={isFetching} /> : data && data.items.length === 0 ? (
         <EmptyPanel title="No applications match." body={search || status ? 'Try a different search or clear the status filter.' : 'Saved intakes will appear here, including unclaimed legacy ones.'} />
@@ -115,7 +118,11 @@ function ApplicantsTab() {
   const { data, isLoading, isError, error, refetch, isFetching } = useListStaffApplicants(params, { query: { queryKey: getListStaffApplicantsQueryKey(params), placeholderData: (p) => p, ...liveQuery } });
   return (
     <>
-      <div className="mb-5 flex"><SearchBox value={q} onChange={setQ} placeholder="Search email, company or contact" testid="input-search-applicants" /></div>
+      <div className="mb-5 flex flex-wrap items-center gap-3">
+        <SearchBox value={q} onChange={setQ} placeholder="Search email, company or contact" testid="input-search-applicants" />
+        <StaffExport filters={{ kind: 'applicants', search: search || undefined }}
+          disabled={!data || isError || isFetching || q.trim() !== search} />
+      </div>
       {isLoading ? <TableSkeleton /> : isError ? <ErrorPanel error={error} onRetry={() => refetch()} fetching={isFetching} /> : data && data.items.length === 0 ? (
         <EmptyPanel title="No applicants found." body={search ? 'Nobody matches that search.' : 'Accounts appear here after someone signs up.'} />
       ) : data && (

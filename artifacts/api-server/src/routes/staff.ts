@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { Router, type IRouter } from "express";
-import { and, count, desc, eq, ilike, or, sql } from "drizzle-orm";
+import { count, desc, eq, ilike, or, sql } from "drizzle-orm";
 import { db, accountsTable, profilesTable, applicationsTable, auditTable, interestsTable } from "@workspace/db";
 import {
   ListStaffApplicantsQueryParams, ListStaffApplicantsResponse,
@@ -13,28 +13,21 @@ import {
 import { requireAccount, requireStaff, accountContext } from "../middlewares/account";
 import { intakeGuard } from "../middlewares/intake";
 import { serializeStaffApplication } from "../lib/application-records";
+import { applicantFilter, applicationFilter, applicantSummaryFields as summaryFields } from "../lib/staff-filters";
+import staffExports from "./staff-exports";
 
 const router: IRouter = Router();
 router.use("/staff", intakeGuard, requireAccount, requireStaff);
+router.use(staffExports);
 const pageSize = 20;
 const pattern = (value: string) => `%${value.replace(/[\\%_]/g, "\\$&")}%`;
-const summaryFields = {
-  id: accountsTable.id, email: accountsTable.email, role: accountsTable.role,
-  companyName: sql<string>`coalesce(${profilesTable.payload}->>'companyName', '')`,
-  contactName: sql<string>`coalesce(${profilesTable.payload}->>'contactName', '')`,
-  createdAt: accountsTable.createdAt,
-};
 const statuses = ["intake_saved", "not_eligible", "withdrawn", "under_review", "awaiting_information", "ready_for_matching", "closed"];
 
 router.get("/staff/applicants", async (req, res): Promise<void> => {
   const parsed = ListStaffApplicantsQueryParams.safeParse(req.query);
   if (!parsed.success) { res.status(400).json({ error: "Invalid search or page." }); return; }
   const { search, page = 1 } = parsed.data;
-  const condition = search ? or(
-    ilike(accountsTable.email, pattern(search)),
-    ilike(sql`${profilesTable.payload}->>'companyName'`, pattern(search)),
-    ilike(sql`${profilesTable.payload}->>'contactName'`, pattern(search)),
-  ) : undefined;
+  const condition = applicantFilter(search);
   const [items, totals] = await Promise.all([
     db.select(summaryFields).from(accountsTable).leftJoin(profilesTable, eq(profilesTable.accountId, accountsTable.id))
       .where(condition).orderBy(desc(accountsTable.createdAt), accountsTable.id).limit(pageSize).offset((page - 1) * pageSize),
@@ -67,14 +60,7 @@ router.get("/staff/applications", async (req, res): Promise<void> => {
   if (!parsed.success) { res.status(400).json({ error: "Invalid filters." }); return; }
   const { search, status, page = 1 } = parsed.data;
   if (status && !statuses.includes(status)) { res.status(400).json({ error: "Invalid application status." }); return; }
-  const condition = and(
-    status ? eq(applicationsTable.status, status) : undefined,
-    search ? or(
-      ilike(applicationsTable.reference, pattern(search)),
-      ilike(sql`${applicationsTable.payload}->>'companyName'`, pattern(search)),
-      ilike(sql`${applicationsTable.payload}->>'email'`, pattern(search)),
-    ) : undefined,
-  );
+  const condition = applicationFilter(search, status);
   const [items, totals] = await Promise.all([
     db.select().from(applicationsTable).where(condition).orderBy(desc(applicationsTable.createdAt), applicationsTable.id)
       .limit(pageSize).offset((page - 1) * pageSize),
