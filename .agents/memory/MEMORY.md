@@ -1,0 +1,1 @@
+- [FinSOUQ Advantage independence](advantage-independence.md) — Advantage is a separate service and must never influence facility matching or referrals.
