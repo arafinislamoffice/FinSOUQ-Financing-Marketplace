@@ -43,7 +43,7 @@ export const FAQS: [string, string][] = [
   ['Do you guarantee approval?', 'No. We never show approval odds or percentages. The financier carries out its own onboarding, credit assessment, final approval and disbursement.'],
   ['Can I apply for more than one product?', 'Yes. You can select SME Financing, Guarantees and Leasing in one request. The entered amount and tenor apply to that request; each financier programme is checked against those requirements and its product-specific checklist. Create separate requests if you need different amounts or tenors.'],
   ['Who pays FinSOUQ when a facility is approved?', 'The financier pays FinSOUQ on disbursement. Applying is free for SMEs; Advantage is an optional paid service.'],
-  ['What is Stock2Capital?', 'Stock2Capital is our upcoming warehouse stock financing product, built in collaboration with TradeFlow and Siraj Finance PJSC. It lets businesses raise working capital against verified goods held in approved warehouses. It is launching soon; register your interest to be notified.'],
+  ['What is Stock2Capital?', 'Stock2Capital is our upcoming warehouse stock financing product, structured around stock warrants and a financing partner. It lets businesses raise working capital against verified goods held in approved warehouses. It is launching soon; register your interest to be notified.'],
   ["What if I don't pass the pre-check?", 'We show exactly which item to fix and when it makes sense to re-check. You can save the intake and register interest in an advisory call.'],
 ];
 

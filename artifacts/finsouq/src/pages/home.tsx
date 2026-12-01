@@ -115,11 +115,11 @@ export default function Home() {
                 </div>
                 <h3 className="text-[clamp(36px,4.5vw,56px)] font-extrabold text-sun">Stock2Capital</h3>
                 <p className="max-w-[520px] opacity-70">Turn warehouse stock into working capital. Finance against verified goods held in approved warehouses, without selling them or pledging property.</p>
-                <div className="border-t border-[#333] pt-3.5 text-[14px] text-[#bdb8a6]">In collaboration with <b className="text-sun">TradeFlow</b> and <b className="text-sun">Siraj Finance PJSC</b></div>
+                <div className="border-t border-[#333] pt-3.5 text-[14px] text-[#bdb8a6]">Structured with <b className="text-sun">Stock Warrants</b> and a <b className="text-sun">Financing Partner</b></div>
                 <ArrowBtn onClick={() => setInterest('stock2capital')} className="self-start border-sun bg-sun text-ink" data-testid="button-s2c-notify">Notify me at launch</ArrowBtn>
               </div>
               <ol className="flex flex-col overflow-hidden rounded-[14px] border border-[#333]">
-                {['Store goods in an approved warehouse', 'Stock verified and recorded on TradeFlow', 'Financing against the stock from Siraj Finance', 'Repay and release goods as you sell'].map((s, i) => (
+                {['Store goods in an approved warehouse', 'Stock verified and recorded through stock warrants', 'Financing against the stock through a financing partner', 'Repay and release goods as you sell'].map((s, i) => (
                   <li key={i} className="flex flex-1 items-center gap-4 border-t border-[#222] px-5 py-4 text-[15px] text-[#d3cfbf] first:border-t-0">
                     <b className="grid h-8 w-8 flex-none place-items-center rounded-full bg-sun font-display font-bold text-ink">{i + 1}</b>{s}
                   </li>

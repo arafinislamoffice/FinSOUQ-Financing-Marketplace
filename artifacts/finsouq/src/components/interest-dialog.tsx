@@ -6,7 +6,7 @@ import { Check, Loader2 } from 'lucide-react';
 import { errorMessage } from '@/lib/content';
 
 const COPY: Record<InterestInputKind, { title: string; sub: string; cta: string }> = {
-  stock2capital: { title: 'Stock2Capital', sub: "Warehouse stock financing, in collaboration with TradeFlow and Siraj Finance PJSC. Leave your details and we'll keep them on the launch list.", cta: 'Join the waitlist' },
+  stock2capital: { title: 'Stock2Capital', sub: "Warehouse stock financing supported by stock warrants and a financing partner. Leave your details and we'll keep them on the launch list.", cta: 'Join the waitlist' },
   advisory: { title: 'Advisory call interest', sub: 'Tell us what you would like help with. This records your interest only; no call is booked and no one is notified automatically yet.', cta: 'Register interest' },
   partner: { title: 'Become a financier partner', sub: 'Banks and finance companies can register interest in receiving pre-screened SME requests. This saves your details; no agreement is created.', cta: 'Register interest' },
 };
