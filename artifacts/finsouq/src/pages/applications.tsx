@@ -7,7 +7,7 @@ import {
   useClaimBrowserApplications, getGetCurrentAccountQueryKey,
   type Application, type ApplicationInputDocumentsReadyItem,
 } from '@workspace/api-client-react';
-import { Loader2, RotateCw, Lock, FileCheck2, Trash2, Undo2, Plus, Building2, History } from 'lucide-react';
+import { Loader2, RotateCw, Lock, FileCheck2, Trash2, Undo2, Plus, Building2, History, Route as RouteIcon } from 'lucide-react';
 import { PageShell } from '@/components/site';
 import { DocChecklist } from '@/pages/apply';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
@@ -39,7 +39,7 @@ export default function Applications() {
       onError: (e) => { setClaimOpen(false); toast({ title: 'Import failed', description: errorMessage(e), variant: 'destructive' }); },
     },
   });
-  const update = useUpdateApplication({ mutation: { onSuccess: invalidate } });
+  const update = useUpdateApplication({ mutation: { onSuccess: () => { invalidate(); qc.invalidateQueries({ predicate: (q) => typeof q.queryKey[0] === 'string' && q.queryKey[0].includes('/referrals') }); } } });
   const del = useDeleteApplication({ mutation: { onSuccess: invalidate } });
 
   const [editing, setEditing] = useState<Application | null>(null);
@@ -57,7 +57,7 @@ export default function Applications() {
     if (!confirm) return;
     const { kind, app } = confirm;
     const done = { onSuccess: () => { setConfirm(null); toast({ title: kind === 'withdraw' ? 'Application withdrawn' : 'Application deleted', description: app.reference }); },
-      onError: (e: unknown) => { setConfirm(null); toast({ title: 'Action failed', description: errorMessage(e), variant: 'destructive' }); } };
+      onError: (e: unknown) => { setConfirm(null); toast({ title: 'Action failed', description: (e as { status?: number })?.status === 409 ? errorMessage(e, 'This application has referral history and cannot be deleted. Withdraw it instead.') : errorMessage(e), variant: 'destructive' }); } };
     if (kind === 'withdraw') update.mutate({ id: app.id, data: { status: 'withdrawn' } }, done);
     else del.mutate({ id: app.id }, done);
   };
@@ -93,7 +93,7 @@ export default function Applications() {
         </div>
         <div className="mb-8 flex gap-3 rounded-xl border border-dashed border-ink/30 bg-sand p-4 text-[13.5px] text-ink-2">
           <Lock className="mt-0.5 h-4 w-4 flex-none" />
-          <p>Applications are tied to your FinSOUQ account. FinSOUQ staff may move an application through review stages; that is workflow, not a credit decision. Nothing listed has been sent to any bank, no credit report has been retrieved and no emails or payments are connected.</p>
+          <p>Applications are tied to your FinSOUQ account. FinSOUQ staff may move an application through review stages; that is workflow, not a credit decision. Financier matching is criteria-based: open an application's matching checklist to see programmes whose rules you meet. Only financiers you select, with your consent, are queued for FinSOUQ staff to forward manually. No approval is guaranteed, no credit report is retrieved and no payments are connected.</p>
         </div>
 
         {isLoading && (
@@ -150,7 +150,7 @@ export default function Applications() {
                   <div className="mt-6 grid gap-4 md:grid-cols-2">
                     <div className="rounded-xl bg-sand p-4">
                       <div className="eyebrow mb-1.5 text-stone">Screening</div>
-                      <p className="font-semibold">{a.screening.label}</p>
+                      <p className="font-semibold">{a.screening.eligible ? a.screening.label : 'Indicative pre-check flagged'}</p>
                       {a.screening.blockers.length > 0 && <ul className="mt-2 space-y-1 text-[13px]">{a.screening.blockers.map((b) => <li key={b}>Fix: {b}</li>)}</ul>}
                       {a.screening.conditions.length > 0 && <ul className="mt-2 space-y-1 text-[13px] text-stone">{a.screening.conditions.map((b) => <li key={b}>Flag: {b}</li>)}</ul>}
                     </div>
@@ -158,11 +158,12 @@ export default function Applications() {
                       <div className="mb-2 flex items-center justify-between"><span className="eyebrow text-stone">Document readiness</span><span className="font-mono text-sm font-semibold">{a.documentsReady.length}/5</span></div>
                       <div className="mb-3 flex gap-1">{[0, 1, 2, 3, 4].map((i) => <span key={i} className={cn('h-1.5 flex-1 rounded-full', i < a.documentsReady.length ? 'bg-ink' : 'bg-muted')} />)}</div>
                       <p className="text-[13px] text-stone">{a.documentsReady.length ? a.documentsReady.join(', ') : 'None marked ready yet.'}</p>
-                      {a.advantageInterest && <p className="mt-2 text-[12.5px] font-semibold">Advantage interest noted (no payment taken)</p>}
+
                     </div>
                   </div>
 
                   <div className="mt-6 flex flex-wrap gap-2.5 border-t border-border pt-5">
+                    <Link href={`/applications/${a.id}/matching`} className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-ink bg-sun px-4 py-2 text-sm font-semibold" data-testid={`link-matching-${a.id}`}><RouteIcon className="h-4 w-4" />{locked ? 'Matching and referrals' : 'Financier matching'}</Link>
                     {!locked && (
                       <>
                         <button onClick={() => { setEditing(a); setDocs(a.documentsReady); }} className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-ink bg-ink px-4 py-2 text-sm font-semibold text-paper" data-testid={`button-edit-docs-${a.id}`}><FileCheck2 className="h-4 w-4" />Update readiness</button>

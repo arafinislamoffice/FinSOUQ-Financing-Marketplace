@@ -50,7 +50,11 @@ export interface ApplicationInput {
   answers: boolean[];
   creditConsent: boolean;
   termsConsent: boolean;
-  advantageInterest: boolean;
+  /**
+     * Historical compatibility only. Ignored for new facility requests; Advantage has independent service requests.
+     * @deprecated
+     */
+  advantageInterest?: boolean;
   /** @maxItems 5 */
   documentsReady: ApplicationInputDocumentsReadyItem[];
 }

@@ -11,6 +11,7 @@ import { useMe } from '@/lib/account';
 import { fmtAED } from '@/lib/content';
 import { STATUS, STATUS_KEYS } from '@/lib/status';
 import { cn } from '@/lib/utils';
+import { StaffConsoleLinks } from '@/components/staff-nav';
 import { liveQuery, StatusPill, SearchBox, Pager, TableSkeleton, ErrorPanel, EmptyPanel, StaffApplicationEditor } from '@/components/staff-kit';
 
 const TABS = [['applications', 'Applications'], ['applicants', 'Applicants'], ['interests', 'Saved interests']] as const;
@@ -35,6 +36,7 @@ export default function Staff() {
           <span className="eyebrow text-sun">Staff console · {me.role}</span>
           <h1 className="mt-2 text-[clamp(38px,6vw,68px)] font-black">Pipeline</h1>
           <p className="mt-2 max-w-xl text-[14px] text-[#a39d8a]">Move applications through workflow stages and keep internal notes. Credit decisions belong to the participating financial institution, never to this console.</p>
+          <StaffConsoleLinks />
           <nav className="mt-8 flex gap-1 overflow-x-auto" aria-label="Staff sections">
             {TABS.map(([id, l]) => (
               <button key={id} onClick={() => setLocation(`/staff?tab=${id}`)} aria-current={tab === id ? 'page' : undefined} data-testid={`tab-${id}`}

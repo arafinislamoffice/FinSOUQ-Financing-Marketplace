@@ -4,19 +4,19 @@ const DOCS = {
   terms: {
     title: 'Terms of Service',
     sections: [
-      ['What this site is today', 'FinSOUQ is an early version of an SME financing marketplace operated by Bluebay Financial Services LLC. At present it lets you run a pre-check, describe a financing request, mark document readiness and save that intake to your FinSOUQ account.'],
-      ['What it does not do yet', 'No credit report is retrieved. No application is sent or matched to any bank or finance company. No emails, calls, payments or reservations are made. FinSOUQ does not lend and does not guarantee approval.'],
-      ['FinSOUQ Advantage', 'Advantage (AED 499 including 5% VAT) can only be registered as interest. No payment is taken and no review is scheduled through this site.'],
+      ['What this site does', 'FinSOUQ is an SME financing marketplace operated by Bluebay Financial Services LLC. You can save a financing request, complete financier-configured pre-qualification and product checklists, and see the financier programmes whose saved criteria your answers meet. Matching is indicative, based on your supplied information, and is not credit approval.'],
+      ['Forwarding and follow-up', 'You choose the matched financiers and explicitly authorize FinSOUQ staff to forward your application details and relevant checklist answers to them. A queued request has not been sent. Staff forward requests outside this website and record forwarding and follow-up updates here. There is no automated financier delivery or direct status synchronization. No credit report is retrieved, payment taken or approval guaranteed by this website.'],
+      ['FinSOUQ Advantage', 'Advantage is an independent Credit Review Service with its own service-request page and records. Its stated price is AED 499 including 5% VAT; no payment is taken or review reserved on this website. It is not required for financing and never changes eligibility, matching, match order or forwarding.'],
       ['Your responsibilities', 'Provide accurate information about your business. Screening results are indicative and based only on your own answers.'],
     ],
   },
   privacy: {
     title: 'Privacy Notice',
     sections: [
-      ['What we store', 'Business details, contact details, screening answers, financing request, checklist status and any interest forms you submit.'],
+      ['What we store', 'Business details, contact details, screening and checklist answers, financing requests, selected recipients, forwarding consent, referral snapshots and follow-up history. Independent Advantage service requests are stored separately from facility matching.'],
       ['How your account works', 'You sign in with a FinSOUQ account. Saved applications and your business profile are linked to that account, not to a browser. Authorised FinSOUQ staff can view applications to review them; they cannot approve credit on behalf of any bank. Intakes saved before accounts existed can be imported by the browser that created them, after you sign in with a verified email.'],
-      ['What we do not do', 'We do not retrieve credit bureau data, share your intake with financiers, or send marketing email from this version of the site.'],
-      ['Removing your data', 'You can delete any saved application from My applications at any time. For interest forms, contact hello@finsouq.co.'],
+      ['Sharing with your chosen financiers', 'Authorised staff can review your application. Staff may forward your consented application details and relevant checklist answers only to the financiers you select. Internal staff notes are not displayed to applicants. The website does not automatically send financier or marketing emails or retrieve credit bureau data.'],
+      ['Removing or withdrawing your application', 'You may delete a saved application that has no forwarding history. Once you request forwarding, its consent and referral history are retained: withdraw the application instead. Withdrawal cancels queued, unsent referrals and flags previously forwarded requests for staff follow-up; it cannot automatically recall information already shared with a financier. For other data requests, contact hello@finsouq.co.'],
     ],
   },
 } as const;

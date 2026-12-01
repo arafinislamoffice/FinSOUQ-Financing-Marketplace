@@ -39,7 +39,6 @@ export default function Apply() {
   const [amount, setAmount] = useState(() => { const a = Number(params.get('amount')); return a ? a.toLocaleString('en-US') : ''; });
   const [tenor, setTenor] = useState('24');
   const [docs, setDocs] = useState<ApplicationInputDocumentsReadyItem[]>([]);
-  const [adv, setAdv] = useState(params.get('advantage') === '1');
   const [terms, setTerms] = useState(false);
   const [saved, setSaved] = useState<Application | null>(null);
   const [advisory, setAdvisory] = useState(false);
@@ -76,7 +75,7 @@ export default function Apply() {
       data: {
         companyName: biz.co.trim(), authority: biz.auth, sector: biz.sec, email: biz.em.trim(), mobile: normaliseMobile(biz.mob),
         products, amount: amountNum, tenorMonths: Number(tenor), answers: answers as boolean[], creditConsent: true, termsConsent: true,
-        advantageInterest: adv, documentsReady: docs,
+        documentsReady: docs,
       },
     }, { onSuccess: (a) => { setSaved(a); go(6); }, onError: (e) => setErr(errorMessage(e, 'Could not save your application.')) });
   };
@@ -149,7 +148,7 @@ export default function Apply() {
           )}
 
           {step === 2 && result && (
-            <Card eyebrow="Step 3 of 6" title={result.label} sub={result.eligible
+            <Card eyebrow="Step 3 of 6 · Indicative only" title={result.eligible ? result.label : 'Pre-check flagged'} sub={result.eligible
               ? (result.conditions.length ? 'You can continue. These answers will narrow the set of matching financiers:' : 'All knockout checks passed. You can continue to your financing request.')
               : 'These items would stop a financier at first look. Fix them, then re-check.'}>
               <div className={cn('stamp mb-6 grid h-16 w-16 place-items-center rounded-full ring-[1.5px] ring-ink', result.eligible ? 'bg-sun' : 'bg-paper')} data-testid="status-screening">
@@ -163,7 +162,7 @@ export default function Apply() {
               )}
               {!result.eligible && (
                 <div className="mt-6 rounded-xl bg-sand p-4 text-[14px] text-ink-2">
-                  You can still save this intake as a record (it will be marked not eligible), or register interest in an advisory call.
+                  You can continue and save this intake with a pre-check flag. This does not prevent matching: each financier's own saved criteria determine your matches.
                   <button onClick={() => setAdvisory(true)} className="ml-1 font-semibold underline decoration-sun decoration-[3px] underline-offset-2" data-testid="button-advisory">Register advisory interest</button>
                 </div>
               )}
@@ -209,17 +208,13 @@ export default function Apply() {
           )}
 
           {step === 5 && (
-            <Card eyebrow="Step 6 of 6" title="Review and save" sub="Check the summary, choose whether to register Advantage interest, then save.">
+            <Card eyebrow="Step 6 of 6" title="Review and save" sub="Check the summary, then save. Next you can answer the financier matching checklist.">
               <dl className="grid gap-x-6 gap-y-3 rounded-[14px] border-[1.5px] border-ink bg-card p-5 text-[14px] sm:grid-cols-2">
                 <Sum k="Company" v={biz.co} /><Sum k="Authority / sector" v={`${biz.auth} · ${biz.sec}`} />
                 <Sum k="Products" v={products.join(', ')} /><Sum k="Request" v={`${fmtAED(amountNum)} · ${tenor} months`} />
                 <Sum k="Screening" v={result?.label ?? ''} /><Sum k="Documents ready" v={`${docs.length} of 5`} />
               </dl>
-              <div className="mt-5 space-y-2.5" role="radiogroup" aria-label="Advantage">
-                <Choice on={!adv} onClick={() => setAdv(false)} title="Continue free" sub="Standard FinSOUQ application" price="AED 0" testid="radio-free" />
-                <Choice on={adv} onClick={() => setAdv(true)} title="Register interest in FinSOUQ Advantage" sub="Bluebay credit review, credit score, personal financier introductions & follow-ups" price="AED 499" testid="radio-advantage" />
-              </div>
-              <p className="mt-2 flex gap-2 text-[13px] text-stone"><Info className="mt-0.5 h-4 w-4 flex-none" />Advantage: AED 475.24 + AED 23.76 VAT (5%) = AED 499.00. This records interest only. Nothing is reserved and no payment is taken.</p>
+              <p className="mt-4 flex gap-2 text-[13px] text-stone"><Info className="mt-0.5 h-4 w-4 flex-none" />The pre-screen above is indicative only. Actual financier matching uses each financier's configured criteria, answered on the next screen.</p>
               <label className="mt-5 flex cursor-pointer gap-3 rounded-xl bg-sand p-4 text-[14px]">
                 <input type="checkbox" className="mt-1 h-4 w-4 accent-ink" checked={terms} onChange={(e) => setTerms(e.target.checked)} data-testid="checkbox-terms" />
                 <span>I agree to the FinSOUQ <Link href="/terms" className="font-semibold underline" target="_blank">Terms of Service</Link> and <Link href="/privacy" className="font-semibold underline" target="_blank">Privacy Notice</Link> (provisional notices).</span>
@@ -238,20 +233,21 @@ export default function Apply() {
               <div className="mt-6 grid gap-4 sm:grid-cols-3">
                 <div className="rounded-xl bg-ink p-4 text-paper"><div className="eyebrow text-sun">Reference</div><div className="mt-1 font-mono text-lg font-semibold" data-testid="text-reference">{saved.reference}</div></div>
                 <div className="rounded-xl border border-input p-4"><div className="eyebrow text-stone">Status</div><div className="mt-1 font-semibold" data-testid="text-status">{STATUS[saved.status].label}</div></div>
-                <div className="rounded-xl border border-input p-4"><div className="eyebrow text-stone">Screening</div><div className="mt-1 font-semibold">{saved.screening.label}</div></div>
+                <div className="rounded-xl border border-input p-4"><div className="eyebrow text-stone">Indicative pre-check</div><div className="mt-1 font-semibold">{saved.screening.eligible ? saved.screening.label : 'Pre-check flagged'}</div></div>
               </div>
               <div className="mt-6 rounded-xl bg-sand p-5 text-[14px] leading-relaxed text-ink-2">
                 <p className="mb-2 font-semibold text-ink">What this does and does not mean</p>
                 <ul className="list-disc space-y-1 pl-5">
                   <li>Your intake is saved to your FinSOUQ account and listed under My applications, on any device you sign in from.</li>
                   <li>FinSOUQ staff may review it and update its workflow status. That is not a credit decision.</li>
-                  <li>No credit report has been retrieved, and nothing has been sent to any bank or financier.</li>
+                  <li>No credit report has been retrieved, and nothing has been sent to any bank or financier yet.</li>
+                  <li>Next: answer the matching checklist to see which financier programmes your answers meet. The indicative pre-screen does not block this.</li>
                   <li>No email has been sent and no call has been booked.</li>
-                  {saved.advantageInterest && <li>Your Advantage interest is noted. No review is reserved and no payment has been taken.</li>}
                 </ul>
               </div>
               <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/applications" className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-ink bg-ink px-6 py-3.5 font-semibold text-paper" data-testid="link-view-applications">View my applications</Link>
+                <Link href={`/applications/${saved.id}/matching`} className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-ink bg-ink px-6 py-3.5 font-semibold text-paper" data-testid="link-start-matching">Continue to financier matching</Link>
+                <Link href="/applications" className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-ink px-6 py-3.5 font-semibold" data-testid="link-view-applications">View my applications</Link>
                 <Link href="/" className="inline-flex items-center rounded-full border-[1.5px] border-ink px-6 py-3.5 font-semibold" data-testid="link-done">Back to home</Link>
               </div>
             </div>
@@ -315,13 +311,4 @@ function Back({ onClick, label: l = 'Back' }: { onClick: () => void; label?: str
 }
 function Sum({ k, v }: { k: string; v: string }) {
   return <div><dt className="text-[11px] font-bold uppercase tracking-[0.1em] text-stone">{k}</dt><dd className="font-semibold">{v}</dd></div>;
-}
-function Choice({ on, onClick, title, sub, price, testid }: { on: boolean; onClick: () => void; title: string; sub: string; price: string; testid: string }) {
-  return (
-    <button type="button" role="radio" aria-checked={on} onClick={onClick} data-testid={testid}
-      className={cn('flex w-full items-center justify-between gap-4 rounded-xl border-[1.5px] p-4 text-left transition-colors', on ? 'border-ink bg-sun' : 'border-input bg-card hover:border-ink')}>
-      <span className="flex gap-3"><span className={cn('mt-1 h-4 w-4 flex-none rounded-full border-[1.5px] border-ink', on && 'bg-ink shadow-[inset_0_0_0_3px_#ffcc00]')} /><span><b>{title}</b><span className="block text-[13px] opacity-75">{sub}</span></span></span>
-      <b className="whitespace-nowrap font-display">{price}</b>
-    </button>
-  );
 }

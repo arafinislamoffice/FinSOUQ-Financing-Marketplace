@@ -16,6 +16,11 @@ import Profile from '@/pages/profile';
 import Staff from '@/pages/staff';
 import StaffApplicant from '@/pages/staff-applicant';
 import Legal from '@/pages/legal';
+import Matching from '@/pages/matching';
+import AdminFinanciers from '@/pages/admin-financiers';
+import Advantage from '@/pages/advantage';
+import StaffAdvantage from '@/pages/staff-advantage';
+import { StaffReferrals, StaffReferralDetail } from '@/pages/staff-referrals';
 import { Link, Redirect, Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
 
 const clerkPubKey = publishableKeyFromHost(
@@ -163,6 +168,12 @@ const ApplicationsR = guarded(Applications);
 const ProfileR = guarded(Profile);
 const StaffR = guarded(Staff, true);
 const StaffApplicantR = guarded(StaffApplicant, true);
+const MatchingR = guarded(Matching);
+const AdvantageR = guarded(Advantage);
+const AdminFinanciersR = guarded(AdminFinanciers, true);
+const StaffAdvantageR = guarded(StaffAdvantage, true);
+const StaffReferralsR = guarded(StaffReferrals, true);
+const StaffReferralDetailR = guarded(StaffReferralDetail, true);
 
 function Router() {
   return (
@@ -173,6 +184,12 @@ function Router() {
         <Route path="/sign-up/*?" component={SignUpPage} />
         <Route path="/apply" component={ApplyR} />
         <Route path="/applications" component={ApplicationsR} />
+        <Route path="/applications/:id/matching" component={MatchingR} />
+        <Route path="/advantage" component={AdvantageR} />
+        <Route path="/admin/financiers" component={AdminFinanciersR} />
+        <Route path="/staff/referrals" component={StaffReferralsR} />
+        <Route path="/staff/referrals/:id" component={StaffReferralDetailR} />
+        <Route path="/staff/advantage" component={StaffAdvantageR} />
         <Route path="/profile" component={ProfileR} />
         <Route path="/staff" component={StaffR} />
         <Route path="/staff/applicants/:id" component={StaffApplicantR} />

@@ -35,8 +35,10 @@ UAE SME financing website with secure applicant accounts, reusable company profi
 - Applicants manage only their own records. Staff can search profiles, view interests and update internal notes/workflow stages. Only admins can grant/revoke staff roles; nobody may change their own role.
 - The user requested access for both applicants and authorized staff, including future retrieval of saved profiles and application data.
 - `FINSOUQ_INITIAL_ADMIN_EMAIL` is owner-configured. The seed helper runs in each environment and grants only after matching a verified Clerk identity. A consumed grant never restores a revoked role. New signups default to applicant; never promote the first signup automatically.
-- No live financier integrations, credit bureau lookups, email delivery, or payments are connected. Saved intake must not be described as bank submission or approval.
-- Advantage is an expression of interest only, not a paid or reserved service. Document checklists describe readiness, not uploaded or verified documents.
+- No live financier integrations, credit bureau lookups, email delivery, or payments are connected. Applicants explicitly select matched recipients and consent; FinSOUQ staff handle forwarding manually. A queued referral has not been sent. Only staff-confirmed forwarding may be labelled sent, and no match or workflow stage represents credit approval.
+- Administrators define each financier's pre-qualification rules and product/facility checklist rules. Both stages must be completed against the current configuration before matched financier details are disclosed. The original ten-question pre-check is indicative only; it must not override financier-configured eligibility.
+- FinSOUQ Advantage is a completely separate and independent service. Its service requests are not linked to applications and must never influence eligibility, matching, match order, or forwarding. No Advantage payment is taken or review reserved through this site. Document checklists describe readiness, not uploaded or verified documents.
+- Referral snapshots preserve the application, relevant answers, criteria and recipient at consent time. Staff-only notes never enter applicant responses. Applications with referral history must be withdrawn rather than deleted so consent and follow-up history remain available.
 - Terms and privacy content are provisional and need business/legal review before collecting real customer information.
 
 ## Product
@@ -46,6 +48,10 @@ UAE SME financing website with secure applicant accounts, reusable company profi
 - Save and edit reusable applicant profiles; autofill business details in future applications.
 - Retrieve account-linked applications from future sessions/devices; update document readiness, withdraw or delete an application.
 - Restricted staff console with search, status filters, pagination, applicant detail, internal notes and audit history.
+- Administrator-managed financier profiles and versioned pre-qualification / facility rule builders; no real financiers or eligibility criteria are seeded.
+- Saved two-stage matching checklists, server-evaluated financier matches, explicit recipient consent and retry-safe staff referral requests.
+- Staff forwarding and follow-up queue with recipient-specific status/history, manual delivery confirmation and follow-up dates.
+- Independent Advantage service requests and staff service queue, separate from facility applications.
 - Register Stock2Capital, advisory, and financier partnership interest.
 
 ## User preferences

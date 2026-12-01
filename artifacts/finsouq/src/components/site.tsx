@@ -180,6 +180,7 @@ function AuthLinks() {
     <div className="hidden items-center gap-1 text-[14px] font-semibold sm:flex animate-in fade-in duration-300">
       {isStaff(data) && <Link href="/staff" className={cn('rounded-full px-3 py-2 hover:bg-ink/10', active('/staff'))} data-testid="link-staff">Staff</Link>}
       <Link href="/applications" className={cn('rounded-full px-3 py-2 hover:bg-ink/10', active('/applications'))} data-testid="link-my-applications">Applications</Link>
+      <Link href="/advantage" className={cn('rounded-full px-3 py-2 hover:bg-ink/10', active('/advantage'))} data-testid="link-advantage">Advantage</Link>
       <Link href="/profile" className={cn('rounded-full px-3 py-2 hover:bg-ink/10', active('/profile'))} data-testid="link-profile">Profile</Link>
       <button onClick={out} className="grid h-9 w-9 place-items-center rounded-full hover:bg-ink/10" aria-label="Log out" title="Log out" data-testid="button-logout"><LogOut className="h-4 w-4" /></button>
     </div>
@@ -198,6 +199,7 @@ function MobileAuthLinks({ close }: { close: () => void }) {
       <Link href="/applications" onClick={close} className={cls}>My applications</Link>
       <Link href="/profile" onClick={close} className={cls}>Business profile</Link>
       <Link href="/apply" onClick={close} className={cls}>New pre-check</Link>
+      <Link href="/advantage" onClick={close} className={cls}>FinSOUQ Advantage</Link>
       {isStaff(data) && <Link href="/staff" onClick={close} className={cls}>Staff console</Link>}
       <button onClick={() => { close(); out(); }} className={cn(cls, 'w-full text-left')} data-testid="button-logout-mobile">Log out</button>
     </>

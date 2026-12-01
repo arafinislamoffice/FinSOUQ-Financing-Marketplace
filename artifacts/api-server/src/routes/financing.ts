@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { Router, type IRouter } from "express";
 import { and, desc, eq } from "drizzle-orm";
-import { db, applicationsTable, interestsTable, auditTable } from "@workspace/db";
+import { db, applicationsTable, interestsTable, auditTable, referralsTable } from "@workspace/db";
 import {
   ScreenBusinessBody, ScreenBusinessResponse, ListApplicationsResponse,
   CreateApplicationBody, CreateApplicationResponse, UpdateApplicationBody,
@@ -49,7 +49,7 @@ router.post("/applications", requireAccount, async (req, res): Promise<void> => 
     const [saved] = await tx.insert(applicationsTable).values({
       id, ownerHash, applicantId: account.id, reference: `FSQ-${id.slice(0, 8).toUpperCase()}`,
       status: screening.eligible ? "intake_saved" : "not_eligible",
-      payload: { ...data, companyName: data.companyName.trim(), email: data.email.toLowerCase().trim() },
+      payload: { ...data, advantageInterest: false, companyName: data.companyName.trim(), email: data.email.toLowerCase().trim() },
       screening,
     }).returning();
     await tx.insert(auditTable).values({
@@ -79,6 +79,24 @@ router.patch("/applications/:id", requireAccount, async (req, res): Promise<void
       ...(status ? { status } : {}),
       ...(documentsReady ? { payload: { ...existing.payload, documentsReady } } : {}),
     }).where(condition).returning();
+    if (status === "withdrawn" && existing.status !== "withdrawn") {
+      const referrals = await tx.select().from(referralsTable).where(eq(referralsTable.applicationId, existing.id)).for("update");
+      for (const referral of referrals) {
+        const cancelled = referral.status === "queued";
+        await tx.update(referralsTable).set({
+          status: cancelled ? "cancelled" : referral.status,
+          updatedAt: new Date(),
+          nextFollowUpAt: cancelled ? null : (referral.sentAt ? new Date() : referral.nextFollowUpAt),
+          events: [...referral.events, {
+            id: randomUUID(), status: cancelled ? "cancelled" : referral.status,
+            message: cancelled
+              ? "Application withdrawn. This unsent forwarding request was cancelled."
+              : "Application withdrawn. Staff follow-up is required; information already shared cannot be recalled automatically.",
+            internalNote: "", actorId: account.id, createdAt: new Date().toISOString(),
+          }],
+        }).where(eq(referralsTable.id, referral.id));
+      }
+    }
     await tx.insert(auditTable).values({
       id: randomUUID(), actorId: account.id, accountId: account.id, applicationId: row.id,
       action: status === "withdrawn" ? "Applicant withdrew application" : "Applicant updated document readiness",
@@ -95,6 +113,13 @@ router.delete("/applications/:id", requireAccount, async (req, res): Promise<voi
   if (!parsed.success) { res.status(400).json({ error: "Invalid application." }); return; }
   const { account } = accountContext(res);
   const rows = await db.transaction(async tx => {
+    const [existing] = await tx.select().from(applicationsTable).where(and(
+      eq(applicationsTable.id, parsed.data.id), eq(applicationsTable.applicantId, account.id),
+    )).for("update");
+    if (!existing) return [];
+    const [referral] = await tx.select({ id: referralsTable.id }).from(referralsTable)
+      .where(eq(referralsTable.applicationId, existing.id)).limit(1);
+    if (referral) return null;
     const removed = await tx.delete(applicationsTable).where(and(
       eq(applicationsTable.id, parsed.data.id), eq(applicationsTable.applicantId, account.id),
     )).returning({ id: applicationsTable.id });
@@ -104,6 +129,9 @@ router.delete("/applications/:id", requireAccount, async (req, res): Promise<voi
     });
     return removed;
   });
+  if (rows === null) {
+    res.status(409).json({ error: "Applications with forwarding history cannot be deleted. Withdraw the application instead; the consent and follow-up record must be retained." }); return;
+  }
   if (!rows.length) { res.status(404).json({ error: "Application not found in your account." }); return; }
   res.sendStatus(204);
 });

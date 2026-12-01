@@ -83,7 +83,11 @@ export interface ApplicationInput {
   answers: boolean[];
   creditConsent: boolean;
   termsConsent: boolean;
-  advantageInterest: boolean;
+  /**
+     * Historical compatibility only. Ignored for new facility requests; Advantage has independent service requests.
+     * @deprecated
+     */
+  advantageInterest?: boolean;
   /** @maxItems 5 */
   documentsReady: ApplicationInputDocumentsReadyItem[];
 }
@@ -329,9 +333,388 @@ export interface InterestPage {
   pageSize: number;
 }
 
+export type ChecklistRuleAnswerType = typeof ChecklistRuleAnswerType[keyof typeof ChecklistRuleAnswerType];
+
+
+export const ChecklistRuleAnswerType = {
+  boolean: 'boolean',
+  number: 'number',
+  select: 'select',
+} as const;
+
+export type ChecklistRuleOperator = typeof ChecklistRuleOperator[keyof typeof ChecklistRuleOperator];
+
+
+export const ChecklistRuleOperator = {
+  equals: 'equals',
+  at_least: 'at_least',
+  at_most: 'at_most',
+  one_of: 'one_of',
+} as const;
+
+export interface ChecklistRule {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  id: string;
+  /**
+     * @minLength 3
+     * @maxLength 300
+     */
+  label: string;
+  answerType: ChecklistRuleAnswerType;
+  /**
+     * @maxItems 30
+     * @items.minLength 1
+     * @items.maxLength 100
+     */
+  options: string[];
+  operator: ChecklistRuleOperator;
+  /** @maxLength 100 */
+  expectedValue: string;
+  /**
+     * @maxItems 30
+     * @items.maxLength 100
+     */
+  expectedValues: string[];
+}
+
+export type FacilityConfigurationProduct = typeof FacilityConfigurationProduct[keyof typeof FacilityConfigurationProduct];
+
+
+export const FacilityConfigurationProduct = {
+  SME_Financing: 'SME Financing',
+  Guarantees: 'Guarantees',
+  Leasing: 'Leasing',
+} as const;
+
+export interface FacilityConfiguration {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  id: string;
+  /**
+     * @minLength 2
+     * @maxLength 150
+     */
+  name: string;
+  product: FacilityConfigurationProduct;
+  active: boolean;
+  /**
+     * @minimum 0
+     * @maximum 1000000000
+     */
+  minAmount: number;
+  /**
+     * @minimum 1
+     * @maximum 1000000000
+     */
+  maxAmount: number;
+  /**
+     * @minimum 1
+     * @maximum 120
+     */
+  minTenorMonths: number;
+  /**
+     * @minimum 1
+     * @maximum 120
+     */
+  maxTenorMonths: number;
+  /** @maxItems 30 */
+  rules: ChecklistRule[];
+}
+
+export type FinancierInputType = typeof FinancierInputType[keyof typeof FinancierInputType];
+
+
+export const FinancierInputType = {
+  bank: 'bank',
+  finance_company: 'finance_company',
+} as const;
+
+export interface FinancierInput {
+  /**
+     * @minLength 2
+     * @maxLength 180
+     */
+  name: string;
+  type: FinancierInputType;
+  /** @maxLength 2000 */
+  description: string;
+  /** @maxLength 500 */
+  website: string;
+  /** @maxLength 150 */
+  contactName: string;
+  /** @maxLength 254 */
+  contactEmail: string;
+  /** @maxLength 50 */
+  phone: string;
+  /** @maxLength 200 */
+  licenceReference: string;
+  active: boolean;
+  /** @minimum 0 */
+  revision: number;
+  /** @maxItems 30 */
+  prequalificationRules: ChecklistRule[];
+  /** @maxItems 20 */
+  facilities: FacilityConfiguration[];
+}
+
+export type Financier = FinancierInput & {
+  id: string;
+  updatedAt: string;
+};
+
+export type ChecklistQuestionAnswerType = typeof ChecklistQuestionAnswerType[keyof typeof ChecklistQuestionAnswerType];
+
+
+export const ChecklistQuestionAnswerType = {
+  boolean: 'boolean',
+  number: 'number',
+  select: 'select',
+} as const;
+
+export interface ChecklistQuestion {
+  key: string;
+  label: string;
+  answerType: ChecklistQuestionAnswerType;
+  options: string[];
+  product: string;
+}
+
+export interface ChecklistAnswer {
+  /** @maxLength 100 */
+  key: string;
+  /** @maxLength 200 */
+  value: string;
+}
+
+export interface MatchingChecklist {
+  applicationId: string;
+  configurationToken: string;
+  prequalificationQuestions: ChecklistQuestion[];
+  facilityQuestions: ChecklistQuestion[];
+  savedAnswers: ChecklistAnswer[];
+  prequalificationComplete: boolean;
+  facilityComplete: boolean;
+  availableFacilityCount: number;
+}
+
+export type ChecklistSubmissionStage = typeof ChecklistSubmissionStage[keyof typeof ChecklistSubmissionStage];
+
+
+export const ChecklistSubmissionStage = {
+  prequalification: 'prequalification',
+  facility: 'facility',
+} as const;
+
+export interface ChecklistSubmission {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  configurationToken: string;
+  stage: ChecklistSubmissionStage;
+  /** @maxItems 1200 */
+  answers: ChecklistAnswer[];
+}
+
+export interface FinancierMatch {
+  financierId: string;
+  facilityId: string;
+  financierName: string;
+  type: string;
+  description: string;
+  website: string;
+  contactName: string;
+  contactEmail: string;
+  phone: string;
+  licenceReference: string;
+  facilityName: string;
+  product: string;
+  revision: number;
+}
+
+export interface MatchResult {
+  configurationToken: string;
+  matches: FinancierMatch[];
+  evaluatedAt: string;
+  message: string;
+}
+
+export interface FacilitySelection {
+  financierId: string;
+  facilityId: string;
+}
+
+export interface ForwardingInput {
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  configurationToken: string;
+  /**
+     * @minItems 1
+     * @maxItems 20
+     */
+  selections: FacilitySelection[];
+  consent: boolean;
+}
+
+export interface ReferralEvent {
+  id: string;
+  status: string;
+  message: string;
+  createdAt: string;
+}
+
+export type ReferralStatus = typeof ReferralStatus[keyof typeof ReferralStatus];
+
+
+export const ReferralStatus = {
+  queued: 'queued',
+  sent: 'sent',
+  acknowledged: 'acknowledged',
+  in_review: 'in_review',
+  more_information_requested: 'more_information_requested',
+  offer_received: 'offer_received',
+  declined: 'declined',
+  closed: 'closed',
+  cancelled: 'cancelled',
+} as const;
+
+export interface Referral {
+  id: string;
+  applicationId: string;
+  reference: string;
+  financierId: string;
+  facilityId: string;
+  financierName: string;
+  facilityName: string;
+  product: string;
+  companyName: string;
+  status: ReferralStatus;
+  createdAt: string;
+  updatedAt: string;
+  /** @nullable */
+  nextFollowUpAt: string | null;
+  /** @nullable */
+  sentAt: string | null;
+  events: ReferralEvent[];
+}
+
+export interface ReferralUpdate {
+  status: ReferralStatus;
+  /** @maxLength 2000 */
+  message: string;
+  /** @maxLength 5000 */
+  internalNote: string;
+  /** @nullable */
+  nextFollowUpAt: string | null;
+  forwardingConfirmed: boolean;
+}
+
+export interface SubmissionSnapshot {
+  application: Application;
+  answers: ChecklistAnswer[];
+  financier: FinancierMatch;
+  consentedAt: string;
+  questions: ChecklistQuestion[];
+}
+
+export type StaffReferralEvent = ReferralEvent & {
+  internalNote: string;
+};
+
+export type StaffReferralApplicationStatus = typeof StaffReferralApplicationStatus[keyof typeof StaffReferralApplicationStatus];
+
+
+export const StaffReferralApplicationStatus = {
+  intake_saved: 'intake_saved',
+  not_eligible: 'not_eligible',
+  withdrawn: 'withdrawn',
+  under_review: 'under_review',
+  awaiting_information: 'awaiting_information',
+  ready_for_matching: 'ready_for_matching',
+  closed: 'closed',
+} as const;
+
+export type StaffReferral = Referral & {
+  snapshot: SubmissionSnapshot;
+  staffEvents: StaffReferralEvent[];
+  applicationStatus: StaffReferralApplicationStatus;
+};
+
+export interface ReferralPage {
+  items: Referral[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export interface AdvantageInput {
+  /** @maxLength 2000 */
+  message: string;
+  consent: boolean;
+}
+
+export type AdvantageUpdateStatus = typeof AdvantageUpdateStatus[keyof typeof AdvantageUpdateStatus];
+
+
+export const AdvantageUpdateStatus = {
+  requested: 'requested',
+  in_review: 'in_review',
+  completed: 'completed',
+  cancelled: 'cancelled',
+} as const;
+
+export interface AdvantageUpdate {
+  status: AdvantageUpdateStatus;
+  /** @maxLength 2000 */
+  publicUpdate: string;
+}
+
+export type AdvantageRequestStatus = typeof AdvantageRequestStatus[keyof typeof AdvantageRequestStatus];
+
+
+export const AdvantageRequestStatus = {
+  requested: 'requested',
+  in_review: 'in_review',
+  completed: 'completed',
+  cancelled: 'cancelled',
+} as const;
+
+export interface AdvantageRequest {
+  id: string;
+  accountId: string;
+  email: string;
+  message: string;
+  status: AdvantageRequestStatus;
+  publicUpdate: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface HealthStatus {
   status: string;
 }
+
+export type ListStaffReferralsParams = {
+/**
+ * @maxLength 200
+ */
+search?: string;
+/**
+ * @maxLength 40
+ */
+status?: string;
+/**
+ * @minimum 1
+ */
+page?: number;
+};
 
 export type ListStaffApplicantsParams = {
 /**

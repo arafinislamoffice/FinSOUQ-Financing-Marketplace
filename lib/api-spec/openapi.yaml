@@ -11,6 +11,193 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /admin/financiers:
+    get:
+      operationId: listFinanciers
+      responses:
+        "200":
+          description: Administrator-only financier configurations
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Financier" } }
+    post:
+      operationId: createFinancier
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FinancierInput" }
+      responses:
+        "201":
+          description: Financier and checklist configuration saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Financier" }
+  /admin/financiers/{id}:
+    put:
+      operationId: saveFinancier
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/FinancierInput" }
+      responses:
+        "200":
+          description: Financier updated and configuration revision advanced
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Financier" }
+  /applications/{id}/matching:
+    get:
+      operationId: getMatchingChecklist
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Checklist questions and saved answers, without financier identities or pass thresholds
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MatchingChecklist" }
+    put:
+      operationId: saveMatchingChecklist
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ChecklistSubmission" }
+      responses:
+        "200":
+          description: Validated checklist stage saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MatchingChecklist" }
+  /applications/{id}/matches:
+    get:
+      operationId: getApplicationMatches
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Financiers meeting both checklists and facility requirements
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/MatchResult" }
+  /applications/{id}/referrals:
+    get:
+      operationId: listApplicationReferrals
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Own referrals and applicant-visible follow-up history
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Referral" } }
+    post:
+      operationId: requestForwarding
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ForwardingInput" }
+      responses:
+        "201":
+          description: Consent recorded and referrals queued for staff, not automatically sent
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Referral" } }
+  /staff/referrals:
+    get:
+      operationId: listStaffReferrals
+      parameters:
+        - { in: query, name: search, schema: { type: string, maxLength: 200 } }
+        - { in: query, name: status, schema: { type: string, maxLength: 40 } }
+        - { in: query, name: page, schema: { type: integer, minimum: 1, default: 1 } }
+      responses:
+        "200":
+          description: Staff forwarding and follow-up queue
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ReferralPage" }
+  /staff/referrals/{id}:
+    get:
+      operationId: getStaffReferral
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Referral with consented submission snapshot and staff-only history
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StaffReferral" }
+    patch:
+      operationId: updateStaffReferral
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ReferralUpdate" }
+      responses:
+        "200":
+          description: Manual forwarding or follow-up update recorded
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StaffReferral" }
+  /advantage-requests:
+    get:
+      operationId: listAdvantageRequests
+      responses:
+        "200":
+          description: Own independent Advantage service requests
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/AdvantageRequest" } }
+    post:
+      operationId: createAdvantageRequest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdvantageInput" }
+      responses:
+        "201":
+          description: Independent service request saved, no payment taken
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdvantageRequest" }
+  /staff/advantage-requests:
+    get:
+      operationId: listStaffAdvantageRequests
+      responses:
+        "200":
+          description: Separate staff service queue, unrelated to facility matching
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/AdvantageRequest" } }
+  /staff/advantage-requests/{id}:
+    patch:
+      operationId: updateAdvantageRequest
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdvantageUpdate" }
+      responses:
+        "200":
+          description: Independent service status saved
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdvantageRequest" }
   /me:
     get:
       operationId: getCurrentAccount
@@ -243,7 +430,7 @@ components:
           items: { type: string }
     ApplicationInput:
       type: object
-      required: [companyName, authority, sector, email, mobile, products, amount, tenorMonths, answers, creditConsent, termsConsent, advantageInterest, documentsReady]
+      required: [companyName, authority, sector, email, mobile, products, amount, tenorMonths, answers, creditConsent, termsConsent, documentsReady]
       properties:
         companyName: { type: string, minLength: 2, maxLength: 200 }
         authority: { type: string, minLength: 1, maxLength: 100 }
@@ -264,7 +451,10 @@ components:
           items: { type: boolean }
         creditConsent: { type: boolean }
         termsConsent: { type: boolean }
-        advantageInterest: { type: boolean }
+        advantageInterest:
+          type: boolean
+          deprecated: true
+          description: Historical compatibility only. Ignored for new facility requests; Advantage has independent service requests.
         documentsReady:
           type: array
           maxItems: 5
@@ -431,6 +621,222 @@ components:
         total: { type: integer }
         page: { type: integer }
         pageSize: { type: integer }
+    ChecklistRule:
+      type: object
+      required: [id, label, answerType, options, operator, expectedValue, expectedValues]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 100 }
+        label: { type: string, minLength: 3, maxLength: 300 }
+        answerType: { type: string, enum: [boolean, number, select] }
+        options: { type: array, maxItems: 30, items: { type: string, minLength: 1, maxLength: 100 } }
+        operator: { type: string, enum: [equals, at_least, at_most, one_of] }
+        expectedValue: { type: string, maxLength: 100 }
+        expectedValues: { type: array, maxItems: 30, items: { type: string, maxLength: 100 } }
+    FacilityConfiguration:
+      type: object
+      required: [id, name, product, active, minAmount, maxAmount, minTenorMonths, maxTenorMonths, rules]
+      properties:
+        id: { type: string, minLength: 1, maxLength: 100 }
+        name: { type: string, minLength: 2, maxLength: 150 }
+        product: { type: string, enum: [SME Financing, Guarantees, Leasing] }
+        active: { type: boolean }
+        minAmount: { type: number, minimum: 0, maximum: 1000000000 }
+        maxAmount: { type: number, minimum: 1, maximum: 1000000000 }
+        minTenorMonths: { type: integer, minimum: 1, maximum: 120 }
+        maxTenorMonths: { type: integer, minimum: 1, maximum: 120 }
+        rules: { type: array, maxItems: 30, items: { $ref: "#/components/schemas/ChecklistRule" } }
+    FinancierInput:
+      type: object
+      required: [name, type, description, website, contactName, contactEmail, phone, licenceReference, active, prequalificationRules, facilities, revision]
+      properties:
+        name: { type: string, minLength: 2, maxLength: 180 }
+        type: { type: string, enum: [bank, finance_company] }
+        description: { type: string, maxLength: 2000 }
+        website: { type: string, maxLength: 500 }
+        contactName: { type: string, maxLength: 150 }
+        contactEmail: { type: string, format: email, maxLength: 254 }
+        phone: { type: string, maxLength: 50 }
+        licenceReference: { type: string, maxLength: 200 }
+        active: { type: boolean }
+        revision: { type: integer, minimum: 0 }
+        prequalificationRules: { type: array, maxItems: 30, items: { $ref: "#/components/schemas/ChecklistRule" } }
+        facilities: { type: array, maxItems: 20, items: { $ref: "#/components/schemas/FacilityConfiguration" } }
+    Financier:
+      allOf:
+        - { $ref: "#/components/schemas/FinancierInput" }
+        - type: object
+          required: [id, updatedAt]
+          properties:
+            id: { type: string }
+            updatedAt: { type: string, format: date-time }
+    ChecklistQuestion:
+      type: object
+      required: [key, label, answerType, options, product]
+      properties:
+        key: { type: string }
+        label: { type: string }
+        answerType: { type: string, enum: [boolean, number, select] }
+        options: { type: array, items: { type: string } }
+        product: { type: string }
+    ChecklistAnswer:
+      type: object
+      required: [key, value]
+      properties:
+        key: { type: string, maxLength: 100 }
+        value: { type: string, maxLength: 200 }
+    MatchingChecklist:
+      type: object
+      required: [applicationId, configurationToken, prequalificationQuestions, facilityQuestions, savedAnswers, prequalificationComplete, facilityComplete, availableFacilityCount]
+      properties:
+        applicationId: { type: string }
+        configurationToken: { type: string }
+        prequalificationQuestions: { type: array, items: { $ref: "#/components/schemas/ChecklistQuestion" } }
+        facilityQuestions: { type: array, items: { $ref: "#/components/schemas/ChecklistQuestion" } }
+        savedAnswers: { type: array, items: { $ref: "#/components/schemas/ChecklistAnswer" } }
+        prequalificationComplete: { type: boolean }
+        facilityComplete: { type: boolean }
+        availableFacilityCount: { type: integer }
+    ChecklistSubmission:
+      type: object
+      required: [configurationToken, stage, answers]
+      properties:
+        configurationToken: { type: string, minLength: 1, maxLength: 100 }
+        stage: { type: string, enum: [prequalification, facility] }
+        answers: { type: array, maxItems: 1200, items: { $ref: "#/components/schemas/ChecklistAnswer" } }
+    FinancierMatch:
+      type: object
+      required: [financierId, facilityId, financierName, type, description, website, contactName, contactEmail, phone, licenceReference, facilityName, product, revision]
+      properties:
+        financierId: { type: string }
+        facilityId: { type: string }
+        financierName: { type: string }
+        type: { type: string }
+        description: { type: string }
+        website: { type: string }
+        contactName: { type: string }
+        contactEmail: { type: string }
+        phone: { type: string }
+        licenceReference: { type: string }
+        facilityName: { type: string }
+        product: { type: string }
+        revision: { type: integer }
+    MatchResult:
+      type: object
+      required: [configurationToken, matches, evaluatedAt, message]
+      properties:
+        configurationToken: { type: string }
+        matches: { type: array, items: { $ref: "#/components/schemas/FinancierMatch" } }
+        evaluatedAt: { type: string, format: date-time }
+        message: { type: string }
+    FacilitySelection:
+      type: object
+      required: [financierId, facilityId]
+      properties:
+        financierId: { type: string }
+        facilityId: { type: string }
+    ForwardingInput:
+      type: object
+      required: [configurationToken, selections, consent]
+      properties:
+        configurationToken: { type: string, minLength: 1, maxLength: 100 }
+        selections: { type: array, minItems: 1, maxItems: 20, items: { $ref: "#/components/schemas/FacilitySelection" } }
+        consent: { type: boolean }
+    ReferralEvent:
+      type: object
+      required: [id, status, message, createdAt]
+      properties:
+        id: { type: string }
+        status: { type: string }
+        message: { type: string }
+        createdAt: { type: string, format: date-time }
+    Referral:
+      type: object
+      required: [id, applicationId, reference, financierId, facilityId, financierName, facilityName, product, companyName, status, createdAt, updatedAt, nextFollowUpAt, sentAt, events]
+      properties:
+        id: { type: string }
+        applicationId: { type: string }
+        reference: { type: string }
+        financierId: { type: string }
+        facilityId: { type: string }
+        financierName: { type: string }
+        facilityName: { type: string }
+        product: { type: string }
+        companyName: { type: string }
+        status: { $ref: "#/components/schemas/ReferralStatus" }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        nextFollowUpAt: { type: [string, "null"], format: date-time }
+        sentAt: { type: [string, "null"], format: date-time }
+        events: { type: array, items: { $ref: "#/components/schemas/ReferralEvent" } }
+    ReferralStatus:
+      type: string
+      enum: [queued, sent, acknowledged, in_review, more_information_requested, offer_received, declined, closed, cancelled]
+    ReferralUpdate:
+      type: object
+      required: [status, message, internalNote, nextFollowUpAt, forwardingConfirmed]
+      properties:
+        status: { $ref: "#/components/schemas/ReferralStatus" }
+        message: { type: string, maxLength: 2000 }
+        internalNote: { type: string, maxLength: 5000 }
+        nextFollowUpAt: { type: [string, "null"], format: date-time }
+        forwardingConfirmed: { type: boolean }
+    SubmissionSnapshot:
+      type: object
+      required: [application, answers, financier, consentedAt, questions]
+      properties:
+        application: { $ref: "#/components/schemas/Application" }
+        answers: { type: array, items: { $ref: "#/components/schemas/ChecklistAnswer" } }
+        financier: { $ref: "#/components/schemas/FinancierMatch" }
+        consentedAt: { type: string, format: date-time }
+        questions: { type: array, items: { $ref: "#/components/schemas/ChecklistQuestion" } }
+    StaffReferralEvent:
+      allOf:
+        - { $ref: "#/components/schemas/ReferralEvent" }
+        - type: object
+          required: [internalNote]
+          properties:
+            internalNote: { type: string }
+    StaffReferral:
+      allOf:
+        - { $ref: "#/components/schemas/Referral" }
+        - type: object
+          required: [snapshot, staffEvents, applicationStatus]
+          properties:
+            snapshot: { $ref: "#/components/schemas/SubmissionSnapshot" }
+            staffEvents: { type: array, items: { $ref: "#/components/schemas/StaffReferralEvent" } }
+            applicationStatus: { type: string, enum: [intake_saved, not_eligible, withdrawn, under_review, awaiting_information, ready_for_matching, closed] }
+    ReferralPage:
+      type: object
+      required: [items, total, page, pageSize]
+      properties:
+        items: { type: array, items: { $ref: "#/components/schemas/Referral" } }
+        total: { type: integer }
+        page: { type: integer }
+        pageSize: { type: integer }
+    AdvantageInput:
+      type: object
+      required: [message, consent]
+      properties:
+        message: { type: string, maxLength: 2000 }
+        consent: { type: boolean }
+    AdvantageUpdate:
+      type: object
+      required: [status, publicUpdate]
+      properties:
+        status: { type: string, enum: [requested, in_review, completed, cancelled] }
+        publicUpdate: { type: string, maxLength: 2000 }
+    AdvantageRequest:
+      type: object
+      required: [id, accountId, email, message, status, publicUpdate, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        accountId: { type: string }
+        email: { type: string }
+        message: { type: string }
+        status: { type: string, enum: [requested, in_review, completed, cancelled] }
+        publicUpdate: { type: string }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
     HealthStatus:
       type: object
       properties:

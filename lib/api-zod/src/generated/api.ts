@@ -8,6 +8,1136 @@
 import * as zod from 'zod';
 
 
+export const listFinanciersResponseOneNameMin = 2;
+export const listFinanciersResponseOneNameMax = 180;
+
+export const listFinanciersResponseOneDescriptionMax = 2000;
+
+export const listFinanciersResponseOneWebsiteMax = 500;
+
+export const listFinanciersResponseOneContactNameMax = 150;
+
+export const listFinanciersResponseOneContactEmailMax = 254;
+
+export const listFinanciersResponseOnePhoneMax = 50;
+
+export const listFinanciersResponseOneLicenceReferenceMax = 200;
+
+export const listFinanciersResponseOneRevisionMin = 0;
+
+export const listFinanciersResponseOnePrequalificationRulesItemIdMax = 100;
+
+export const listFinanciersResponseOnePrequalificationRulesItemLabelMin = 3;
+export const listFinanciersResponseOnePrequalificationRulesItemLabelMax = 300;
+
+export const listFinanciersResponseOnePrequalificationRulesItemOptionsItemMax = 100;
+
+export const listFinanciersResponseOnePrequalificationRulesItemOptionsMax = 30;
+
+export const listFinanciersResponseOnePrequalificationRulesItemExpectedValueMax = 100;
+
+export const listFinanciersResponseOnePrequalificationRulesItemExpectedValuesItemMax = 100;
+
+export const listFinanciersResponseOnePrequalificationRulesItemExpectedValuesMax = 30;
+
+export const listFinanciersResponseOnePrequalificationRulesMax = 30;
+
+export const listFinanciersResponseOneFacilitiesItemIdMax = 100;
+
+export const listFinanciersResponseOneFacilitiesItemNameMin = 2;
+export const listFinanciersResponseOneFacilitiesItemNameMax = 150;
+
+export const listFinanciersResponseOneFacilitiesItemMinAmountMin = 0;
+export const listFinanciersResponseOneFacilitiesItemMinAmountMax = 1000000000;
+
+export const listFinanciersResponseOneFacilitiesItemMaxAmountMax = 1000000000;
+
+export const listFinanciersResponseOneFacilitiesItemMinTenorMonthsMax = 120;
+
+export const listFinanciersResponseOneFacilitiesItemMaxTenorMonthsMax = 120;
+
+export const listFinanciersResponseOneFacilitiesItemRulesItemIdMax = 100;
+
+export const listFinanciersResponseOneFacilitiesItemRulesItemLabelMin = 3;
+export const listFinanciersResponseOneFacilitiesItemRulesItemLabelMax = 300;
+
+export const listFinanciersResponseOneFacilitiesItemRulesItemOptionsItemMax = 100;
+
+export const listFinanciersResponseOneFacilitiesItemRulesItemOptionsMax = 30;
+
+export const listFinanciersResponseOneFacilitiesItemRulesItemExpectedValueMax = 100;
+
+export const listFinanciersResponseOneFacilitiesItemRulesItemExpectedValuesItemMax = 100;
+
+export const listFinanciersResponseOneFacilitiesItemRulesItemExpectedValuesMax = 30;
+
+export const listFinanciersResponseOneFacilitiesItemRulesMax = 30;
+
+export const listFinanciersResponseOneFacilitiesMax = 20;
+
+
+
+export const ListFinanciersResponseItem = zod.object({
+  "name": zod.string().min(listFinanciersResponseOneNameMin).max(listFinanciersResponseOneNameMax),
+  "type": zod.enum(['bank', 'finance_company']),
+  "description": zod.string().max(listFinanciersResponseOneDescriptionMax),
+  "website": zod.string().max(listFinanciersResponseOneWebsiteMax),
+  "contactName": zod.string().max(listFinanciersResponseOneContactNameMax),
+  "contactEmail": zod.email().max(listFinanciersResponseOneContactEmailMax),
+  "phone": zod.string().max(listFinanciersResponseOnePhoneMax),
+  "licenceReference": zod.string().max(listFinanciersResponseOneLicenceReferenceMax),
+  "active": zod.boolean(),
+  "revision": zod.int().min(listFinanciersResponseOneRevisionMin),
+  "prequalificationRules": zod.array(zod.object({
+  "id": zod.string().min(1).max(listFinanciersResponseOnePrequalificationRulesItemIdMax),
+  "label": zod.string().min(listFinanciersResponseOnePrequalificationRulesItemLabelMin).max(listFinanciersResponseOnePrequalificationRulesItemLabelMax),
+  "answerType": zod.enum(['boolean', 'number', 'select']),
+  "options": zod.array(zod.string().min(1).max(listFinanciersResponseOnePrequalificationRulesItemOptionsItemMax)).max(listFinanciersResponseOnePrequalificationRulesItemOptionsMax),
+  "operator": zod.enum(['equals', 'at_least', 'at_most', 'one_of']),
+  "expectedValue": zod.string().max(listFinanciersResponseOnePrequalificationRulesItemExpectedValueMax),
+  "expectedValues": zod.array(zod.string().max(listFinanciersResponseOnePrequalificationRulesItemExpectedValuesItemMax)).max(listFinanciersResponseOnePrequalificationRulesItemExpectedValuesMax)
+})).max(listFinanciersResponseOnePrequalificationRulesMax),
+  "facilities": zod.array(zod.object({
+  "id": zod.string().min(1).max(listFinanciersResponseOneFacilitiesItemIdMax),
+  "name": zod.string().min(listFinanciersResponseOneFacilitiesItemNameMin).max(listFinanciersResponseOneFacilitiesItemNameMax),
+  "product": zod.enum(['SME Financing', 'Guarantees', 'Leasing']),
+  "active": zod.boolean(),
+  "minAmount": zod.number().min(listFinanciersResponseOneFacilitiesItemMinAmountMin).max(listFinanciersResponseOneFacilitiesItemMinAmountMax),
+  "maxAmount": zod.number().min(1).max(listFinanciersResponseOneFacilitiesItemMaxAmountMax),
+  "minTenorMonths": zod.int().min(1).max(listFinanciersResponseOneFacilitiesItemMinTenorMonthsMax),
+  "maxTenorMonths": zod.int().min(1).max(listFinanciersResponseOneFacilitiesItemMaxTenorMonthsMax),
+  "rules": zod.array(zod.object({
+  "id": zod.string().min(1).max(listFinanciersResponseOneFacilitiesItemRulesItemIdMax),
+  "label": zod.string().min(listFinanciersResponseOneFacilitiesItemRulesItemLabelMin).max(listFinanciersResponseOneFacilitiesItemRulesItemLabelMax),
+  "answerType": zod.enum(['boolean', 'number', 'select']),
+  "options": zod.array(zod.string().min(1).max(listFinanciersResponseOneFacilitiesItemRulesItemOptionsItemMax)).max(listFinanciersResponseOneFacilitiesItemRulesItemOptionsMax),
+  "operator": zod.enum(['equals', 'at_least', 'at_most', 'one_of']),
+  "expectedValue": zod.string().max(listFinanciersResponseOneFacilitiesItemRulesItemExpectedValueMax),
+  "expectedValues": zod.array(zod.string().max(listFinanciersResponseOneFacilitiesItemRulesItemExpectedValuesItemMax)).max(listFinanciersResponseOneFacilitiesItemRulesItemExpectedValuesMax)
+})).max(listFinanciersResponseOneFacilitiesItemRulesMax)
+})).max(listFinanciersResponseOneFacilitiesMax)
+}).and(zod.object({
+  "id": zod.string(),
+  "updatedAt": zod.coerce.date()
+}))
+export const ListFinanciersResponse = zod.array(ListFinanciersResponseItem)
+
+
+export const createFinancierBodyNameMin = 2;
+export const createFinancierBodyNameMax = 180;
+
+export const createFinancierBodyDescriptionMax = 2000;
+
+export const createFinancierBodyWebsiteMax = 500;
+
+export const createFinancierBodyContactNameMax = 150;
+
+export const createFinancierBodyContactEmailMax = 254;
+
+export const createFinancierBodyPhoneMax = 50;
+
+export const createFinancierBodyLicenceReferenceMax = 200;
+
+export const createFinancierBodyRevisionMin = 0;
+
+export const createFinancierBodyPrequalificationRulesItemIdMax = 100;
+
+export const createFinancierBodyPrequalificationRulesItemLabelMin = 3;
+export const createFinancierBodyPrequalificationRulesItemLabelMax = 300;
+
+export const createFinancierBodyPrequalificationRulesItemOptionsItemMax = 100;
+
+export const createFinancierBodyPrequalificationRulesItemOptionsMax = 30;
+
+export const createFinancierBodyPrequalificationRulesItemExpectedValueMax = 100;
+
+export const createFinancierBodyPrequalificationRulesItemExpectedValuesItemMax = 100;
+
+export const createFinancierBodyPrequalificationRulesItemExpectedValuesMax = 30;
+
+export const createFinancierBodyPrequalificationRulesMax = 30;
+
+export const createFinancierBodyFacilitiesItemIdMax = 100;
+
+export const createFinancierBodyFacilitiesItemNameMin = 2;
+export const createFinancierBodyFacilitiesItemNameMax = 150;
+
+export const createFinancierBodyFacilitiesItemMinAmountMin = 0;
+export const createFinancierBodyFacilitiesItemMinAmountMax = 1000000000;
+
+export const createFinancierBodyFacilitiesItemMaxAmountMax = 1000000000;
+
+export const createFinancierBodyFacilitiesItemMinTenorMonthsMax = 120;
+
+export const createFinancierBodyFacilitiesItemMaxTenorMonthsMax = 120;
+
+export const createFinancierBodyFacilitiesItemRulesItemIdMax = 100;
+
+export const createFinancierBodyFacilitiesItemRulesItemLabelMin = 3;
+export const createFinancierBodyFacilitiesItemRulesItemLabelMax = 300;
+
+export const createFinancierBodyFacilitiesItemRulesItemOptionsItemMax = 100;
+
+export const createFinancierBodyFacilitiesItemRulesItemOptionsMax = 30;
+
+export const createFinancierBodyFacilitiesItemRulesItemExpectedValueMax = 100;
+
+export const createFinancierBodyFacilitiesItemRulesItemExpectedValuesItemMax = 100;
+
+export const createFinancierBodyFacilitiesItemRulesItemExpectedValuesMax = 30;
+
+export const createFinancierBodyFacilitiesItemRulesMax = 30;
+
+export const createFinancierBodyFacilitiesMax = 20;
+
+
+
+export const CreateFinancierBody = zod.object({
+  "name": zod.string().min(createFinancierBodyNameMin).max(createFinancierBodyNameMax),
+  "type": zod.enum(['bank', 'finance_company']),
+  "description": zod.string().max(createFinancierBodyDescriptionMax),
+  "website": zod.string().max(createFinancierBodyWebsiteMax),
+  "contactName": zod.string().max(createFinancierBodyContactNameMax),
+  "contactEmail": zod.email().max(createFinancierBodyContactEmailMax),
+  "phone": zod.string().max(createFinancierBodyPhoneMax),
+  "licenceReference": zod.string().max(createFinancierBodyLicenceReferenceMax),
+  "active": zod.boolean(),
+  "revision": zod.int().min(createFinancierBodyRevisionMin),
+  "prequalificationRules": zod.array(zod.object({
+  "id": zod.string().min(1).max(createFinancierBodyPrequalificationRulesItemIdMax),
+  "label": zod.string().min(createFinancierBodyPrequalificationRulesItemLabelMin).max(createFinancierBodyPrequalificationRulesItemLabelMax),
+  "answerType": zod.enum(['boolean', 'number', 'select']),
+  "options": zod.array(zod.string().min(1).max(createFinancierBodyPrequalificationRulesItemOptionsItemMax)).max(createFinancierBodyPrequalificationRulesItemOptionsMax),
+  "operator": zod.enum(['equals', 'at_least', 'at_most', 'one_of']),
+  "expectedValue": zod.string().max(createFinancierBodyPrequalificationRulesItemExpectedValueMax),
+  "expectedValues": zod.array(zod.string().max(createFinancierBodyPrequalificationRulesItemExpectedValuesItemMax)).max(createFinancierBodyPrequalificationRulesItemExpectedValuesMax)
+})).max(createFinancierBodyPrequalificationRulesMax),
+  "facilities": zod.array(zod.object({
+  "id": zod.string().min(1).max(createFinancierBodyFacilitiesItemIdMax),
+  "name": zod.string().min(createFinancierBodyFacilitiesItemNameMin).max(createFinancierBodyFacilitiesItemNameMax),
+  "product": zod.enum(['SME Financing', 'Guarantees', 'Leasing']),
+  "active": zod.boolean(),
+  "minAmount": zod.number().min(createFinancierBodyFacilitiesItemMinAmountMin).max(createFinancierBodyFacilitiesItemMinAmountMax),
+  "maxAmount": zod.number().min(1).max(createFinancierBodyFacilitiesItemMaxAmountMax),
+  "minTenorMonths": zod.int().min(1).max(createFinancierBodyFacilitiesItemMinTenorMonthsMax),
+  "maxTenorMonths": zod.int().min(1).max(createFinancierBodyFacilitiesItemMaxTenorMonthsMax),
+  "rules": zod.array(zod.object({
+  "id": zod.string().min(1).max(createFinancierBodyFacilitiesItemRulesItemIdMax),
+  "label": zod.string().min(createFinancierBodyFacilitiesItemRulesItemLabelMin).max(createFinancierBodyFacilitiesItemRulesItemLabelMax),
+  "answerType": zod.enum(['boolean', 'number', 'select']),
+  "options": zod.array(zod.string().min(1).max(createFinancierBodyFacilitiesItemRulesItemOptionsItemMax)).max(createFinancierBodyFacilitiesItemRulesItemOptionsMax),
+  "operator": zod.enum(['equals', 'at_least', 'at_most', 'one_of']),
+  "expectedValue": zod.string().max(createFinancierBodyFacilitiesItemRulesItemExpectedValueMax),
+  "expectedValues": zod.array(zod.string().max(createFinancierBodyFacilitiesItemRulesItemExpectedValuesItemMax)).max(createFinancierBodyFacilitiesItemRulesItemExpectedValuesMax)
+})).max(createFinancierBodyFacilitiesItemRulesMax)
+})).max(createFinancierBodyFacilitiesMax)
+})
+
+export const createFinancierResponseOneNameMin = 2;
+export const createFinancierResponseOneNameMax = 180;
+
+export const createFinancierResponseOneDescriptionMax = 2000;
+
+export const createFinancierResponseOneWebsiteMax = 500;
+
+export const createFinancierResponseOneContactNameMax = 150;
+
+export const createFinancierResponseOneContactEmailMax = 254;
+
+export const createFinancierResponseOnePhoneMax = 50;
+
+export const createFinancierResponseOneLicenceReferenceMax = 200;
+
+export const createFinancierResponseOneRevisionMin = 0;
+
+export const createFinancierResponseOnePrequalificationRulesItemIdMax = 100;
+
+export const createFinancierResponseOnePrequalificationRulesItemLabelMin = 3;
+export const createFinancierResponseOnePrequalificationRulesItemLabelMax = 300;
+
+export const createFinancierResponseOnePrequalificationRulesItemOptionsItemMax = 100;
+
+export const createFinancierResponseOnePrequalificationRulesItemOptionsMax = 30;
+
+export const createFinancierResponseOnePrequalificationRulesItemExpectedValueMax = 100;
+
+export const createFinancierResponseOnePrequalificationRulesItemExpectedValuesItemMax = 100;
+
+export const createFinancierResponseOnePrequalificationRulesItemExpectedValuesMax = 30;
+
+export const createFinancierResponseOnePrequalificationRulesMax = 30;
+
+export const createFinancierResponseOneFacilitiesItemIdMax = 100;
+
+export const createFinancierResponseOneFacilitiesItemNameMin = 2;
+export const createFinancierResponseOneFacilitiesItemNameMax = 150;
+
+export const createFinancierResponseOneFacilitiesItemMinAmountMin = 0;
+export const createFinancierResponseOneFacilitiesItemMinAmountMax = 1000000000;
+
+export const createFinancierResponseOneFacilitiesItemMaxAmountMax = 1000000000;
+
+export const createFinancierResponseOneFacilitiesItemMinTenorMonthsMax = 120;
+
+export const createFinancierResponseOneFacilitiesItemMaxTenorMonthsMax = 120;
+
+export const createFinancierResponseOneFacilitiesItemRulesItemIdMax = 100;
+
+export const createFinancierResponseOneFacilitiesItemRulesItemLabelMin = 3;
+export const createFinancierResponseOneFacilitiesItemRulesItemLabelMax = 300;
+
+export const createFinancierResponseOneFacilitiesItemRulesItemOptionsItemMax = 100;
+
+export const createFinancierResponseOneFacilitiesItemRulesItemOptionsMax = 30;
+
+export const createFinancierResponseOneFacilitiesItemRulesItemExpectedValueMax = 100;
+
+export const createFinancierResponseOneFacilitiesItemRulesItemExpectedValuesItemMax = 100;
+
+export const createFinancierResponseOneFacilitiesItemRulesItemExpectedValuesMax = 30;
+
+export const createFinancierResponseOneFacilitiesItemRulesMax = 30;
+
+export const createFinancierResponseOneFacilitiesMax = 20;
+
+
+
+export const CreateFinancierResponse = zod.object({
+  "name": zod.string().min(createFinancierResponseOneNameMin).max(createFinancierResponseOneNameMax),
+  "type": zod.enum(['bank', 'finance_company']),
+  "description": zod.string().max(createFinancierResponseOneDescriptionMax),
+  "website": zod.string().max(createFinancierResponseOneWebsiteMax),
+  "contactName": zod.string().max(createFinancierResponseOneContactNameMax),
+  "contactEmail": zod.email().max(createFinancierResponseOneContactEmailMax),
+  "phone": zod.string().max(createFinancierResponseOnePhoneMax),
+  "licenceReference": zod.string().max(createFinancierResponseOneLicenceReferenceMax),
+  "active": zod.boolean(),
+  "revision": zod.int().min(createFinancierResponseOneRevisionMin),
+  "prequalificationRules": zod.array(zod.object({
+  "id": zod.string().min(1).max(createFinancierResponseOnePrequalificationRulesItemIdMax),
+  "label": zod.string().min(createFinancierResponseOnePrequalificationRulesItemLabelMin).max(createFinancierResponseOnePrequalificationRulesItemLabelMax),
+  "answerType": zod.enum(['boolean', 'number', 'select']),
+  "options": zod.array(zod.string().min(1).max(createFinancierResponseOnePrequalificationRulesItemOptionsItemMax)).max(createFinancierResponseOnePrequalificationRulesItemOptionsMax),
+  "operator": zod.enum(['equals', 'at_least', 'at_most', 'one_of']),
+  "expectedValue": zod.string().max(createFinancierResponseOnePrequalificationRulesItemExpectedValueMax),
+  "expectedValues": zod.array(zod.string().max(createFinancierResponseOnePrequalificationRulesItemExpectedValuesItemMax)).max(createFinancierResponseOnePrequalificationRulesItemExpectedValuesMax)
+})).max(createFinancierResponseOnePrequalificationRulesMax),
+  "facilities": zod.array(zod.object({
+  "id": zod.string().min(1).max(createFinancierResponseOneFacilitiesItemIdMax),
+  "name": zod.string().min(createFinancierResponseOneFacilitiesItemNameMin).max(createFinancierResponseOneFacilitiesItemNameMax),
+  "product": zod.enum(['SME Financing', 'Guarantees', 'Leasing']),
+  "active": zod.boolean(),
+  "minAmount": zod.number().min(createFinancierResponseOneFacilitiesItemMinAmountMin).max(createFinancierResponseOneFacilitiesItemMinAmountMax),
+  "maxAmount": zod.number().min(1).max(createFinancierResponseOneFacilitiesItemMaxAmountMax),
+  "minTenorMonths": zod.int().min(1).max(createFinancierResponseOneFacilitiesItemMinTenorMonthsMax),
+  "maxTenorMonths": zod.int().min(1).max(createFinancierResponseOneFacilitiesItemMaxTenorMonthsMax),
+  "rules": zod.array(zod.object({
+  "id": zod.string().min(1).max(createFinancierResponseOneFacilitiesItemRulesItemIdMax),
+  "label": zod.string().min(createFinancierResponseOneFacilitiesItemRulesItemLabelMin).max(createFinancierResponseOneFacilitiesItemRulesItemLabelMax),
+  "answerType": zod.enum(['boolean', 'number', 'select']),
+  "options": zod.array(zod.string().min(1).max(createFinancierResponseOneFacilitiesItemRulesItemOptionsItemMax)).max(createFinancierResponseOneFacilitiesItemRulesItemOptionsMax),
+  "operator": zod.enum(['equals', 'at_least', 'at_most', 'one_of']),
+  "expectedValue": zod.string().max(createFinancierResponseOneFacilitiesItemRulesItemExpectedValueMax),
+  "expectedValues": zod.array(zod.string().max(createFinancierResponseOneFacilitiesItemRulesItemExpectedValuesItemMax)).max(createFinancierResponseOneFacilitiesItemRulesItemExpectedValuesMax)
+})).max(createFinancierResponseOneFacilitiesItemRulesMax)
+})).max(createFinancierResponseOneFacilitiesMax)
+}).and(zod.object({
+  "id": zod.string(),
+  "updatedAt": zod.coerce.date()
+}))
+
+
+export const SaveFinancierParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const saveFinancierBodyNameMin = 2;
+export const saveFinancierBodyNameMax = 180;
+
+export const saveFinancierBodyDescriptionMax = 2000;
+
+export const saveFinancierBodyWebsiteMax = 500;
+
+export const saveFinancierBodyContactNameMax = 150;
+
+export const saveFinancierBodyContactEmailMax = 254;
+
+export const saveFinancierBodyPhoneMax = 50;
+
+export const saveFinancierBodyLicenceReferenceMax = 200;
+
+export const saveFinancierBodyRevisionMin = 0;
+
+export const saveFinancierBodyPrequalificationRulesItemIdMax = 100;
+
+export const saveFinancierBodyPrequalificationRulesItemLabelMin = 3;
+export const saveFinancierBodyPrequalificationRulesItemLabelMax = 300;
+
+export const saveFinancierBodyPrequalificationRulesItemOptionsItemMax = 100;
+
+export const saveFinancierBodyPrequalificationRulesItemOptionsMax = 30;
+
+export const saveFinancierBodyPrequalificationRulesItemExpectedValueMax = 100;
+
+export const saveFinancierBodyPrequalificationRulesItemExpectedValuesItemMax = 100;
+
+export const saveFinancierBodyPrequalificationRulesItemExpectedValuesMax = 30;
+
+export const saveFinancierBodyPrequalificationRulesMax = 30;
+
+export const saveFinancierBodyFacilitiesItemIdMax = 100;
+
+export const saveFinancierBodyFacilitiesItemNameMin = 2;
+export const saveFinancierBodyFacilitiesItemNameMax = 150;
+
+export const saveFinancierBodyFacilitiesItemMinAmountMin = 0;
+export const saveFinancierBodyFacilitiesItemMinAmountMax = 1000000000;
+
+export const saveFinancierBodyFacilitiesItemMaxAmountMax = 1000000000;
+
+export const saveFinancierBodyFacilitiesItemMinTenorMonthsMax = 120;
+
+export const saveFinancierBodyFacilitiesItemMaxTenorMonthsMax = 120;
+
+export const saveFinancierBodyFacilitiesItemRulesItemIdMax = 100;
+
+export const saveFinancierBodyFacilitiesItemRulesItemLabelMin = 3;
+export const saveFinancierBodyFacilitiesItemRulesItemLabelMax = 300;
+
+export const saveFinancierBodyFacilitiesItemRulesItemOptionsItemMax = 100;
+
+export const saveFinancierBodyFacilitiesItemRulesItemOptionsMax = 30;
+
+export const saveFinancierBodyFacilitiesItemRulesItemExpectedValueMax = 100;
+
+export const saveFinancierBodyFacilitiesItemRulesItemExpectedValuesItemMax = 100;
+
+export const saveFinancierBodyFacilitiesItemRulesItemExpectedValuesMax = 30;
+
+export const saveFinancierBodyFacilitiesItemRulesMax = 30;
+
+export const saveFinancierBodyFacilitiesMax = 20;
+
+
+
+export const SaveFinancierBody = zod.object({
+  "name": zod.string().min(saveFinancierBodyNameMin).max(saveFinancierBodyNameMax),
+  "type": zod.enum(['bank', 'finance_company']),
+  "description": zod.string().max(saveFinancierBodyDescriptionMax),
+  "website": zod.string().max(saveFinancierBodyWebsiteMax),
+  "contactName": zod.string().max(saveFinancierBodyContactNameMax),
+  "contactEmail": zod.email().max(saveFinancierBodyContactEmailMax),
+  "phone": zod.string().max(saveFinancierBodyPhoneMax),
+  "licenceReference": zod.string().max(saveFinancierBodyLicenceReferenceMax),
+  "active": zod.boolean(),
+  "revision": zod.int().min(saveFinancierBodyRevisionMin),
+  "prequalificationRules": zod.array(zod.object({
+  "id": zod.string().min(1).max(saveFinancierBodyPrequalificationRulesItemIdMax),
+  "label": zod.string().min(saveFinancierBodyPrequalificationRulesItemLabelMin).max(saveFinancierBodyPrequalificationRulesItemLabelMax),
+  "answerType": zod.enum(['boolean', 'number', 'select']),
+  "options": zod.array(zod.string().min(1).max(saveFinancierBodyPrequalificationRulesItemOptionsItemMax)).max(saveFinancierBodyPrequalificationRulesItemOptionsMax),
+  "operator": zod.enum(['equals', 'at_least', 'at_most', 'one_of']),
+  "expectedValue": zod.string().max(saveFinancierBodyPrequalificationRulesItemExpectedValueMax),
+  "expectedValues": zod.array(zod.string().max(saveFinancierBodyPrequalificationRulesItemExpectedValuesItemMax)).max(saveFinancierBodyPrequalificationRulesItemExpectedValuesMax)
+})).max(saveFinancierBodyPrequalificationRulesMax),
+  "facilities": zod.array(zod.object({
+  "id": zod.string().min(1).max(saveFinancierBodyFacilitiesItemIdMax),
+  "name": zod.string().min(saveFinancierBodyFacilitiesItemNameMin).max(saveFinancierBodyFacilitiesItemNameMax),
+  "product": zod.enum(['SME Financing', 'Guarantees', 'Leasing']),
+  "active": zod.boolean(),
+  "minAmount": zod.number().min(saveFinancierBodyFacilitiesItemMinAmountMin).max(saveFinancierBodyFacilitiesItemMinAmountMax),
+  "maxAmount": zod.number().min(1).max(saveFinancierBodyFacilitiesItemMaxAmountMax),
+  "minTenorMonths": zod.int().min(1).max(saveFinancierBodyFacilitiesItemMinTenorMonthsMax),
+  "maxTenorMonths": zod.int().min(1).max(saveFinancierBodyFacilitiesItemMaxTenorMonthsMax),
+  "rules": zod.array(zod.object({
+  "id": zod.string().min(1).max(saveFinancierBodyFacilitiesItemRulesItemIdMax),
+  "label": zod.string().min(saveFinancierBodyFacilitiesItemRulesItemLabelMin).max(saveFinancierBodyFacilitiesItemRulesItemLabelMax),
+  "answerType": zod.enum(['boolean', 'number', 'select']),
+  "options": zod.array(zod.string().min(1).max(saveFinancierBodyFacilitiesItemRulesItemOptionsItemMax)).max(saveFinancierBodyFacilitiesItemRulesItemOptionsMax),
+  "operator": zod.enum(['equals', 'at_least', 'at_most', 'one_of']),
+  "expectedValue": zod.string().max(saveFinancierBodyFacilitiesItemRulesItemExpectedValueMax),
+  "expectedValues": zod.array(zod.string().max(saveFinancierBodyFacilitiesItemRulesItemExpectedValuesItemMax)).max(saveFinancierBodyFacilitiesItemRulesItemExpectedValuesMax)
+})).max(saveFinancierBodyFacilitiesItemRulesMax)
+})).max(saveFinancierBodyFacilitiesMax)
+})
+
+export const saveFinancierResponseOneNameMin = 2;
+export const saveFinancierResponseOneNameMax = 180;
+
+export const saveFinancierResponseOneDescriptionMax = 2000;
+
+export const saveFinancierResponseOneWebsiteMax = 500;
+
+export const saveFinancierResponseOneContactNameMax = 150;
+
+export const saveFinancierResponseOneContactEmailMax = 254;
+
+export const saveFinancierResponseOnePhoneMax = 50;
+
+export const saveFinancierResponseOneLicenceReferenceMax = 200;
+
+export const saveFinancierResponseOneRevisionMin = 0;
+
+export const saveFinancierResponseOnePrequalificationRulesItemIdMax = 100;
+
+export const saveFinancierResponseOnePrequalificationRulesItemLabelMin = 3;
+export const saveFinancierResponseOnePrequalificationRulesItemLabelMax = 300;
+
+export const saveFinancierResponseOnePrequalificationRulesItemOptionsItemMax = 100;
+
+export const saveFinancierResponseOnePrequalificationRulesItemOptionsMax = 30;
+
+export const saveFinancierResponseOnePrequalificationRulesItemExpectedValueMax = 100;
+
+export const saveFinancierResponseOnePrequalificationRulesItemExpectedValuesItemMax = 100;
+
+export const saveFinancierResponseOnePrequalificationRulesItemExpectedValuesMax = 30;
+
+export const saveFinancierResponseOnePrequalificationRulesMax = 30;
+
+export const saveFinancierResponseOneFacilitiesItemIdMax = 100;
+
+export const saveFinancierResponseOneFacilitiesItemNameMin = 2;
+export const saveFinancierResponseOneFacilitiesItemNameMax = 150;
+
+export const saveFinancierResponseOneFacilitiesItemMinAmountMin = 0;
+export const saveFinancierResponseOneFacilitiesItemMinAmountMax = 1000000000;
+
+export const saveFinancierResponseOneFacilitiesItemMaxAmountMax = 1000000000;
+
+export const saveFinancierResponseOneFacilitiesItemMinTenorMonthsMax = 120;
+
+export const saveFinancierResponseOneFacilitiesItemMaxTenorMonthsMax = 120;
+
+export const saveFinancierResponseOneFacilitiesItemRulesItemIdMax = 100;
+
+export const saveFinancierResponseOneFacilitiesItemRulesItemLabelMin = 3;
+export const saveFinancierResponseOneFacilitiesItemRulesItemLabelMax = 300;
+
+export const saveFinancierResponseOneFacilitiesItemRulesItemOptionsItemMax = 100;
+
+export const saveFinancierResponseOneFacilitiesItemRulesItemOptionsMax = 30;
+
+export const saveFinancierResponseOneFacilitiesItemRulesItemExpectedValueMax = 100;
+
+export const saveFinancierResponseOneFacilitiesItemRulesItemExpectedValuesItemMax = 100;
+
+export const saveFinancierResponseOneFacilitiesItemRulesItemExpectedValuesMax = 30;
+
+export const saveFinancierResponseOneFacilitiesItemRulesMax = 30;
+
+export const saveFinancierResponseOneFacilitiesMax = 20;
+
+
+
+export const SaveFinancierResponse = zod.object({
+  "name": zod.string().min(saveFinancierResponseOneNameMin).max(saveFinancierResponseOneNameMax),
+  "type": zod.enum(['bank', 'finance_company']),
+  "description": zod.string().max(saveFinancierResponseOneDescriptionMax),
+  "website": zod.string().max(saveFinancierResponseOneWebsiteMax),
+  "contactName": zod.string().max(saveFinancierResponseOneContactNameMax),
+  "contactEmail": zod.email().max(saveFinancierResponseOneContactEmailMax),
+  "phone": zod.string().max(saveFinancierResponseOnePhoneMax),
+  "licenceReference": zod.string().max(saveFinancierResponseOneLicenceReferenceMax),
+  "active": zod.boolean(),
+  "revision": zod.int().min(saveFinancierResponseOneRevisionMin),
+  "prequalificationRules": zod.array(zod.object({
+  "id": zod.string().min(1).max(saveFinancierResponseOnePrequalificationRulesItemIdMax),
+  "label": zod.string().min(saveFinancierResponseOnePrequalificationRulesItemLabelMin).max(saveFinancierResponseOnePrequalificationRulesItemLabelMax),
+  "answerType": zod.enum(['boolean', 'number', 'select']),
+  "options": zod.array(zod.string().min(1).max(saveFinancierResponseOnePrequalificationRulesItemOptionsItemMax)).max(saveFinancierResponseOnePrequalificationRulesItemOptionsMax),
+  "operator": zod.enum(['equals', 'at_least', 'at_most', 'one_of']),
+  "expectedValue": zod.string().max(saveFinancierResponseOnePrequalificationRulesItemExpectedValueMax),
+  "expectedValues": zod.array(zod.string().max(saveFinancierResponseOnePrequalificationRulesItemExpectedValuesItemMax)).max(saveFinancierResponseOnePrequalificationRulesItemExpectedValuesMax)
+})).max(saveFinancierResponseOnePrequalificationRulesMax),
+  "facilities": zod.array(zod.object({
+  "id": zod.string().min(1).max(saveFinancierResponseOneFacilitiesItemIdMax),
+  "name": zod.string().min(saveFinancierResponseOneFacilitiesItemNameMin).max(saveFinancierResponseOneFacilitiesItemNameMax),
+  "product": zod.enum(['SME Financing', 'Guarantees', 'Leasing']),
+  "active": zod.boolean(),
+  "minAmount": zod.number().min(saveFinancierResponseOneFacilitiesItemMinAmountMin).max(saveFinancierResponseOneFacilitiesItemMinAmountMax),
+  "maxAmount": zod.number().min(1).max(saveFinancierResponseOneFacilitiesItemMaxAmountMax),
+  "minTenorMonths": zod.int().min(1).max(saveFinancierResponseOneFacilitiesItemMinTenorMonthsMax),
+  "maxTenorMonths": zod.int().min(1).max(saveFinancierResponseOneFacilitiesItemMaxTenorMonthsMax),
+  "rules": zod.array(zod.object({
+  "id": zod.string().min(1).max(saveFinancierResponseOneFacilitiesItemRulesItemIdMax),
+  "label": zod.string().min(saveFinancierResponseOneFacilitiesItemRulesItemLabelMin).max(saveFinancierResponseOneFacilitiesItemRulesItemLabelMax),
+  "answerType": zod.enum(['boolean', 'number', 'select']),
+  "options": zod.array(zod.string().min(1).max(saveFinancierResponseOneFacilitiesItemRulesItemOptionsItemMax)).max(saveFinancierResponseOneFacilitiesItemRulesItemOptionsMax),
+  "operator": zod.enum(['equals', 'at_least', 'at_most', 'one_of']),
+  "expectedValue": zod.string().max(saveFinancierResponseOneFacilitiesItemRulesItemExpectedValueMax),
+  "expectedValues": zod.array(zod.string().max(saveFinancierResponseOneFacilitiesItemRulesItemExpectedValuesItemMax)).max(saveFinancierResponseOneFacilitiesItemRulesItemExpectedValuesMax)
+})).max(saveFinancierResponseOneFacilitiesItemRulesMax)
+})).max(saveFinancierResponseOneFacilitiesMax)
+}).and(zod.object({
+  "id": zod.string(),
+  "updatedAt": zod.coerce.date()
+}))
+
+
+export const GetMatchingChecklistParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const getMatchingChecklistResponseSavedAnswersItemKeyMax = 100;
+
+export const getMatchingChecklistResponseSavedAnswersItemValueMax = 200;
+
+
+
+export const GetMatchingChecklistResponse = zod.object({
+  "applicationId": zod.string(),
+  "configurationToken": zod.string(),
+  "prequalificationQuestions": zod.array(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "answerType": zod.enum(['boolean', 'number', 'select']),
+  "options": zod.array(zod.string()),
+  "product": zod.string()
+})),
+  "facilityQuestions": zod.array(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "answerType": zod.enum(['boolean', 'number', 'select']),
+  "options": zod.array(zod.string()),
+  "product": zod.string()
+})),
+  "savedAnswers": zod.array(zod.object({
+  "key": zod.string().max(getMatchingChecklistResponseSavedAnswersItemKeyMax),
+  "value": zod.string().max(getMatchingChecklistResponseSavedAnswersItemValueMax)
+})),
+  "prequalificationComplete": zod.boolean(),
+  "facilityComplete": zod.boolean(),
+  "availableFacilityCount": zod.int()
+})
+
+
+export const SaveMatchingChecklistParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const saveMatchingChecklistBodyConfigurationTokenMax = 100;
+
+export const saveMatchingChecklistBodyAnswersItemKeyMax = 100;
+
+export const saveMatchingChecklistBodyAnswersItemValueMax = 200;
+
+export const saveMatchingChecklistBodyAnswersMax = 1200;
+
+
+
+export const SaveMatchingChecklistBody = zod.object({
+  "configurationToken": zod.string().min(1).max(saveMatchingChecklistBodyConfigurationTokenMax),
+  "stage": zod.enum(['prequalification', 'facility']),
+  "answers": zod.array(zod.object({
+  "key": zod.string().max(saveMatchingChecklistBodyAnswersItemKeyMax),
+  "value": zod.string().max(saveMatchingChecklistBodyAnswersItemValueMax)
+})).max(saveMatchingChecklistBodyAnswersMax)
+})
+
+export const saveMatchingChecklistResponseSavedAnswersItemKeyMax = 100;
+
+export const saveMatchingChecklistResponseSavedAnswersItemValueMax = 200;
+
+
+
+export const SaveMatchingChecklistResponse = zod.object({
+  "applicationId": zod.string(),
+  "configurationToken": zod.string(),
+  "prequalificationQuestions": zod.array(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "answerType": zod.enum(['boolean', 'number', 'select']),
+  "options": zod.array(zod.string()),
+  "product": zod.string()
+})),
+  "facilityQuestions": zod.array(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "answerType": zod.enum(['boolean', 'number', 'select']),
+  "options": zod.array(zod.string()),
+  "product": zod.string()
+})),
+  "savedAnswers": zod.array(zod.object({
+  "key": zod.string().max(saveMatchingChecklistResponseSavedAnswersItemKeyMax),
+  "value": zod.string().max(saveMatchingChecklistResponseSavedAnswersItemValueMax)
+})),
+  "prequalificationComplete": zod.boolean(),
+  "facilityComplete": zod.boolean(),
+  "availableFacilityCount": zod.int()
+})
+
+
+export const GetApplicationMatchesParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const GetApplicationMatchesResponse = zod.object({
+  "configurationToken": zod.string(),
+  "matches": zod.array(zod.object({
+  "financierId": zod.string(),
+  "facilityId": zod.string(),
+  "financierName": zod.string(),
+  "type": zod.string(),
+  "description": zod.string(),
+  "website": zod.string(),
+  "contactName": zod.string(),
+  "contactEmail": zod.string(),
+  "phone": zod.string(),
+  "licenceReference": zod.string(),
+  "facilityName": zod.string(),
+  "product": zod.string(),
+  "revision": zod.int()
+})),
+  "evaluatedAt": zod.coerce.date(),
+  "message": zod.string()
+})
+
+
+export const ListApplicationReferralsParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const ListApplicationReferralsResponseItem = zod.object({
+  "id": zod.string(),
+  "applicationId": zod.string(),
+  "reference": zod.string(),
+  "financierId": zod.string(),
+  "facilityId": zod.string(),
+  "financierName": zod.string(),
+  "facilityName": zod.string(),
+  "product": zod.string(),
+  "companyName": zod.string(),
+  "status": zod.enum(['queued', 'sent', 'acknowledged', 'in_review', 'more_information_requested', 'offer_received', 'declined', 'closed', 'cancelled']),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "nextFollowUpAt": zod.coerce.date().nullable(),
+  "sentAt": zod.coerce.date().nullable(),
+  "events": zod.array(zod.object({
+  "id": zod.string(),
+  "status": zod.string(),
+  "message": zod.string(),
+  "createdAt": zod.coerce.date()
+}))
+})
+export const ListApplicationReferralsResponse = zod.array(ListApplicationReferralsResponseItem)
+
+
+export const RequestForwardingParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const requestForwardingBodyConfigurationTokenMax = 100;
+
+export const requestForwardingBodySelectionsMax = 20;
+
+
+
+export const RequestForwardingBody = zod.object({
+  "configurationToken": zod.string().min(1).max(requestForwardingBodyConfigurationTokenMax),
+  "selections": zod.array(zod.object({
+  "financierId": zod.string(),
+  "facilityId": zod.string()
+})).min(1).max(requestForwardingBodySelectionsMax),
+  "consent": zod.boolean()
+})
+
+export const RequestForwardingResponseItem = zod.object({
+  "id": zod.string(),
+  "applicationId": zod.string(),
+  "reference": zod.string(),
+  "financierId": zod.string(),
+  "facilityId": zod.string(),
+  "financierName": zod.string(),
+  "facilityName": zod.string(),
+  "product": zod.string(),
+  "companyName": zod.string(),
+  "status": zod.enum(['queued', 'sent', 'acknowledged', 'in_review', 'more_information_requested', 'offer_received', 'declined', 'closed', 'cancelled']),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "nextFollowUpAt": zod.coerce.date().nullable(),
+  "sentAt": zod.coerce.date().nullable(),
+  "events": zod.array(zod.object({
+  "id": zod.string(),
+  "status": zod.string(),
+  "message": zod.string(),
+  "createdAt": zod.coerce.date()
+}))
+})
+export const RequestForwardingResponse = zod.array(RequestForwardingResponseItem)
+
+
+export const listStaffReferralsQuerySearchMax = 200;
+
+export const listStaffReferralsQueryStatusMax = 40;
+
+export const listStaffReferralsQueryPageDefault = 1;
+
+
+
+export const ListStaffReferralsQueryParams = zod.object({
+  "search": zod.coerce.string().max(listStaffReferralsQuerySearchMax).optional(),
+  "status": zod.coerce.string().max(listStaffReferralsQueryStatusMax).optional(),
+  "page": zod.coerce.number().int().min(1).default(listStaffReferralsQueryPageDefault)
+})
+
+export const ListStaffReferralsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "applicationId": zod.string(),
+  "reference": zod.string(),
+  "financierId": zod.string(),
+  "facilityId": zod.string(),
+  "financierName": zod.string(),
+  "facilityName": zod.string(),
+  "product": zod.string(),
+  "companyName": zod.string(),
+  "status": zod.enum(['queued', 'sent', 'acknowledged', 'in_review', 'more_information_requested', 'offer_received', 'declined', 'closed', 'cancelled']),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "nextFollowUpAt": zod.coerce.date().nullable(),
+  "sentAt": zod.coerce.date().nullable(),
+  "events": zod.array(zod.object({
+  "id": zod.string(),
+  "status": zod.string(),
+  "message": zod.string(),
+  "createdAt": zod.coerce.date()
+}))
+})),
+  "total": zod.int(),
+  "page": zod.int(),
+  "pageSize": zod.int()
+})
+
+
+export const GetStaffReferralParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const getStaffReferralResponseTwoSnapshotApplicationOneCompanyNameMin = 2;
+export const getStaffReferralResponseTwoSnapshotApplicationOneCompanyNameMax = 200;
+
+export const getStaffReferralResponseTwoSnapshotApplicationOneAuthorityMax = 100;
+
+export const getStaffReferralResponseTwoSnapshotApplicationOneSectorMax = 100;
+
+export const getStaffReferralResponseTwoSnapshotApplicationOneEmailMax = 254;
+
+export const getStaffReferralResponseTwoSnapshotApplicationOneMobileRegExp = new RegExp('^\\+9715[0-9]{8}$');
+export const getStaffReferralResponseTwoSnapshotApplicationOneProductsMax = 3;
+
+export const getStaffReferralResponseTwoSnapshotApplicationOneAmountMin = 10000;
+export const getStaffReferralResponseTwoSnapshotApplicationOneAmountMax = 100000000;
+
+export const getStaffReferralResponseTwoSnapshotApplicationOneTenorMonthsMax = 120;
+
+export const getStaffReferralResponseTwoSnapshotApplicationOneAnswersMin = 10;
+export const getStaffReferralResponseTwoSnapshotApplicationOneAnswersMax = 10;
+
+export const getStaffReferralResponseTwoSnapshotApplicationOneDocumentsReadyMax = 5;
+
+export const getStaffReferralResponseTwoSnapshotAnswersItemKeyMax = 100;
+
+export const getStaffReferralResponseTwoSnapshotAnswersItemValueMax = 200;
+
+
+
+export const GetStaffReferralResponse = zod.object({
+  "id": zod.string(),
+  "applicationId": zod.string(),
+  "reference": zod.string(),
+  "financierId": zod.string(),
+  "facilityId": zod.string(),
+  "financierName": zod.string(),
+  "facilityName": zod.string(),
+  "product": zod.string(),
+  "companyName": zod.string(),
+  "status": zod.enum(['queued', 'sent', 'acknowledged', 'in_review', 'more_information_requested', 'offer_received', 'declined', 'closed', 'cancelled']),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "nextFollowUpAt": zod.coerce.date().nullable(),
+  "sentAt": zod.coerce.date().nullable(),
+  "events": zod.array(zod.object({
+  "id": zod.string(),
+  "status": zod.string(),
+  "message": zod.string(),
+  "createdAt": zod.coerce.date()
+}))
+}).and(zod.object({
+  "snapshot": zod.object({
+  "application": zod.object({
+  "companyName": zod.string().min(getStaffReferralResponseTwoSnapshotApplicationOneCompanyNameMin).max(getStaffReferralResponseTwoSnapshotApplicationOneCompanyNameMax),
+  "authority": zod.string().min(1).max(getStaffReferralResponseTwoSnapshotApplicationOneAuthorityMax),
+  "sector": zod.string().min(1).max(getStaffReferralResponseTwoSnapshotApplicationOneSectorMax),
+  "email": zod.email().max(getStaffReferralResponseTwoSnapshotApplicationOneEmailMax),
+  "mobile": zod.string().regex(getStaffReferralResponseTwoSnapshotApplicationOneMobileRegExp),
+  "products": zod.array(zod.enum(['SME Financing', 'Guarantees', 'Leasing'])).min(1).max(getStaffReferralResponseTwoSnapshotApplicationOneProductsMax),
+  "amount": zod.number().min(getStaffReferralResponseTwoSnapshotApplicationOneAmountMin).max(getStaffReferralResponseTwoSnapshotApplicationOneAmountMax),
+  "tenorMonths": zod.int().min(1).max(getStaffReferralResponseTwoSnapshotApplicationOneTenorMonthsMax),
+  "answers": zod.array(zod.boolean()).min(getStaffReferralResponseTwoSnapshotApplicationOneAnswersMin).max(getStaffReferralResponseTwoSnapshotApplicationOneAnswersMax),
+  "creditConsent": zod.boolean(),
+  "termsConsent": zod.boolean(),
+  "advantageInterest": zod.boolean().optional().describe('Historical compatibility only. Ignored for new facility requests; Advantage has independent service requests.'),
+  "documentsReady": zod.array(zod.enum(['Trade licence', 'Bank statements', 'VAT returns', 'Financial accounts', 'Owner identification'])).max(getStaffReferralResponseTwoSnapshotApplicationOneDocumentsReadyMax)
+}).and(zod.object({
+  "id": zod.string(),
+  "reference": zod.string(),
+  "status": zod.enum(['intake_saved', 'not_eligible', 'withdrawn', 'under_review', 'awaiting_information', 'ready_for_matching', 'closed']),
+  "createdAt": zod.coerce.date(),
+  "screening": zod.object({
+  "eligible": zod.boolean(),
+  "label": zod.string(),
+  "conditions": zod.array(zod.string()),
+  "blockers": zod.array(zod.string())
+})
+})),
+  "answers": zod.array(zod.object({
+  "key": zod.string().max(getStaffReferralResponseTwoSnapshotAnswersItemKeyMax),
+  "value": zod.string().max(getStaffReferralResponseTwoSnapshotAnswersItemValueMax)
+})),
+  "financier": zod.object({
+  "financierId": zod.string(),
+  "facilityId": zod.string(),
+  "financierName": zod.string(),
+  "type": zod.string(),
+  "description": zod.string(),
+  "website": zod.string(),
+  "contactName": zod.string(),
+  "contactEmail": zod.string(),
+  "phone": zod.string(),
+  "licenceReference": zod.string(),
+  "facilityName": zod.string(),
+  "product": zod.string(),
+  "revision": zod.int()
+}),
+  "consentedAt": zod.coerce.date(),
+  "questions": zod.array(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "answerType": zod.enum(['boolean', 'number', 'select']),
+  "options": zod.array(zod.string()),
+  "product": zod.string()
+}))
+}),
+  "staffEvents": zod.array(zod.object({
+  "id": zod.string(),
+  "status": zod.string(),
+  "message": zod.string(),
+  "createdAt": zod.coerce.date()
+}).and(zod.object({
+  "internalNote": zod.string()
+}))),
+  "applicationStatus": zod.enum(['intake_saved', 'not_eligible', 'withdrawn', 'under_review', 'awaiting_information', 'ready_for_matching', 'closed'])
+}))
+
+
+export const UpdateStaffReferralParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const updateStaffReferralBodyMessageMax = 2000;
+
+export const updateStaffReferralBodyInternalNoteMax = 5000;
+
+
+
+export const UpdateStaffReferralBody = zod.object({
+  "status": zod.enum(['queued', 'sent', 'acknowledged', 'in_review', 'more_information_requested', 'offer_received', 'declined', 'closed', 'cancelled']),
+  "message": zod.string().max(updateStaffReferralBodyMessageMax),
+  "internalNote": zod.string().max(updateStaffReferralBodyInternalNoteMax),
+  "nextFollowUpAt": zod.coerce.date().nullable(),
+  "forwardingConfirmed": zod.boolean()
+})
+
+export const updateStaffReferralResponseTwoSnapshotApplicationOneCompanyNameMin = 2;
+export const updateStaffReferralResponseTwoSnapshotApplicationOneCompanyNameMax = 200;
+
+export const updateStaffReferralResponseTwoSnapshotApplicationOneAuthorityMax = 100;
+
+export const updateStaffReferralResponseTwoSnapshotApplicationOneSectorMax = 100;
+
+export const updateStaffReferralResponseTwoSnapshotApplicationOneEmailMax = 254;
+
+export const updateStaffReferralResponseTwoSnapshotApplicationOneMobileRegExp = new RegExp('^\\+9715[0-9]{8}$');
+export const updateStaffReferralResponseTwoSnapshotApplicationOneProductsMax = 3;
+
+export const updateStaffReferralResponseTwoSnapshotApplicationOneAmountMin = 10000;
+export const updateStaffReferralResponseTwoSnapshotApplicationOneAmountMax = 100000000;
+
+export const updateStaffReferralResponseTwoSnapshotApplicationOneTenorMonthsMax = 120;
+
+export const updateStaffReferralResponseTwoSnapshotApplicationOneAnswersMin = 10;
+export const updateStaffReferralResponseTwoSnapshotApplicationOneAnswersMax = 10;
+
+export const updateStaffReferralResponseTwoSnapshotApplicationOneDocumentsReadyMax = 5;
+
+export const updateStaffReferralResponseTwoSnapshotAnswersItemKeyMax = 100;
+
+export const updateStaffReferralResponseTwoSnapshotAnswersItemValueMax = 200;
+
+
+
+export const UpdateStaffReferralResponse = zod.object({
+  "id": zod.string(),
+  "applicationId": zod.string(),
+  "reference": zod.string(),
+  "financierId": zod.string(),
+  "facilityId": zod.string(),
+  "financierName": zod.string(),
+  "facilityName": zod.string(),
+  "product": zod.string(),
+  "companyName": zod.string(),
+  "status": zod.enum(['queued', 'sent', 'acknowledged', 'in_review', 'more_information_requested', 'offer_received', 'declined', 'closed', 'cancelled']),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date(),
+  "nextFollowUpAt": zod.coerce.date().nullable(),
+  "sentAt": zod.coerce.date().nullable(),
+  "events": zod.array(zod.object({
+  "id": zod.string(),
+  "status": zod.string(),
+  "message": zod.string(),
+  "createdAt": zod.coerce.date()
+}))
+}).and(zod.object({
+  "snapshot": zod.object({
+  "application": zod.object({
+  "companyName": zod.string().min(updateStaffReferralResponseTwoSnapshotApplicationOneCompanyNameMin).max(updateStaffReferralResponseTwoSnapshotApplicationOneCompanyNameMax),
+  "authority": zod.string().min(1).max(updateStaffReferralResponseTwoSnapshotApplicationOneAuthorityMax),
+  "sector": zod.string().min(1).max(updateStaffReferralResponseTwoSnapshotApplicationOneSectorMax),
+  "email": zod.email().max(updateStaffReferralResponseTwoSnapshotApplicationOneEmailMax),
+  "mobile": zod.string().regex(updateStaffReferralResponseTwoSnapshotApplicationOneMobileRegExp),
+  "products": zod.array(zod.enum(['SME Financing', 'Guarantees', 'Leasing'])).min(1).max(updateStaffReferralResponseTwoSnapshotApplicationOneProductsMax),
+  "amount": zod.number().min(updateStaffReferralResponseTwoSnapshotApplicationOneAmountMin).max(updateStaffReferralResponseTwoSnapshotApplicationOneAmountMax),
+  "tenorMonths": zod.int().min(1).max(updateStaffReferralResponseTwoSnapshotApplicationOneTenorMonthsMax),
+  "answers": zod.array(zod.boolean()).min(updateStaffReferralResponseTwoSnapshotApplicationOneAnswersMin).max(updateStaffReferralResponseTwoSnapshotApplicationOneAnswersMax),
+  "creditConsent": zod.boolean(),
+  "termsConsent": zod.boolean(),
+  "advantageInterest": zod.boolean().optional().describe('Historical compatibility only. Ignored for new facility requests; Advantage has independent service requests.'),
+  "documentsReady": zod.array(zod.enum(['Trade licence', 'Bank statements', 'VAT returns', 'Financial accounts', 'Owner identification'])).max(updateStaffReferralResponseTwoSnapshotApplicationOneDocumentsReadyMax)
+}).and(zod.object({
+  "id": zod.string(),
+  "reference": zod.string(),
+  "status": zod.enum(['intake_saved', 'not_eligible', 'withdrawn', 'under_review', 'awaiting_information', 'ready_for_matching', 'closed']),
+  "createdAt": zod.coerce.date(),
+  "screening": zod.object({
+  "eligible": zod.boolean(),
+  "label": zod.string(),
+  "conditions": zod.array(zod.string()),
+  "blockers": zod.array(zod.string())
+})
+})),
+  "answers": zod.array(zod.object({
+  "key": zod.string().max(updateStaffReferralResponseTwoSnapshotAnswersItemKeyMax),
+  "value": zod.string().max(updateStaffReferralResponseTwoSnapshotAnswersItemValueMax)
+})),
+  "financier": zod.object({
+  "financierId": zod.string(),
+  "facilityId": zod.string(),
+  "financierName": zod.string(),
+  "type": zod.string(),
+  "description": zod.string(),
+  "website": zod.string(),
+  "contactName": zod.string(),
+  "contactEmail": zod.string(),
+  "phone": zod.string(),
+  "licenceReference": zod.string(),
+  "facilityName": zod.string(),
+  "product": zod.string(),
+  "revision": zod.int()
+}),
+  "consentedAt": zod.coerce.date(),
+  "questions": zod.array(zod.object({
+  "key": zod.string(),
+  "label": zod.string(),
+  "answerType": zod.enum(['boolean', 'number', 'select']),
+  "options": zod.array(zod.string()),
+  "product": zod.string()
+}))
+}),
+  "staffEvents": zod.array(zod.object({
+  "id": zod.string(),
+  "status": zod.string(),
+  "message": zod.string(),
+  "createdAt": zod.coerce.date()
+}).and(zod.object({
+  "internalNote": zod.string()
+}))),
+  "applicationStatus": zod.enum(['intake_saved', 'not_eligible', 'withdrawn', 'under_review', 'awaiting_information', 'ready_for_matching', 'closed'])
+}))
+
+
+export const ListAdvantageRequestsResponseItem = zod.object({
+  "id": zod.string(),
+  "accountId": zod.string(),
+  "email": zod.string(),
+  "message": zod.string(),
+  "status": zod.enum(['requested', 'in_review', 'completed', 'cancelled']),
+  "publicUpdate": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListAdvantageRequestsResponse = zod.array(ListAdvantageRequestsResponseItem)
+
+
+export const createAdvantageRequestBodyMessageMax = 2000;
+
+
+
+export const CreateAdvantageRequestBody = zod.object({
+  "message": zod.string().max(createAdvantageRequestBodyMessageMax),
+  "consent": zod.boolean()
+})
+
+export const CreateAdvantageRequestResponse = zod.object({
+  "id": zod.string(),
+  "accountId": zod.string(),
+  "email": zod.string(),
+  "message": zod.string(),
+  "status": zod.enum(['requested', 'in_review', 'completed', 'cancelled']),
+  "publicUpdate": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
+export const ListStaffAdvantageRequestsResponseItem = zod.object({
+  "id": zod.string(),
+  "accountId": zod.string(),
+  "email": zod.string(),
+  "message": zod.string(),
+  "status": zod.enum(['requested', 'in_review', 'completed', 'cancelled']),
+  "publicUpdate": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListStaffAdvantageRequestsResponse = zod.array(ListStaffAdvantageRequestsResponseItem)
+
+
+export const UpdateAdvantageRequestParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const updateAdvantageRequestBodyPublicUpdateMax = 2000;
+
+
+
+export const UpdateAdvantageRequestBody = zod.object({
+  "status": zod.enum(['requested', 'in_review', 'completed', 'cancelled']),
+  "publicUpdate": zod.string().max(updateAdvantageRequestBodyPublicUpdateMax)
+})
+
+export const UpdateAdvantageRequestResponse = zod.object({
+  "id": zod.string(),
+  "accountId": zod.string(),
+  "email": zod.string(),
+  "message": zod.string(),
+  "status": zod.enum(['requested', 'in_review', 'completed', 'cancelled']),
+  "publicUpdate": zod.string(),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+
+
 export const getCurrentAccountResponseProfileOneOneContactNameMin = 2;
 export const getCurrentAccountResponseProfileOneOneContactNameMax = 150;
 
@@ -223,7 +1353,7 @@ export const GetStaffApplicantResponse = zod.object({
   "answers": zod.array(zod.boolean()).min(getStaffApplicantResponseApplicationsItemOneOneAnswersMin).max(getStaffApplicantResponseApplicationsItemOneOneAnswersMax),
   "creditConsent": zod.boolean(),
   "termsConsent": zod.boolean(),
-  "advantageInterest": zod.boolean(),
+  "advantageInterest": zod.boolean().optional().describe('Historical compatibility only. Ignored for new facility requests; Advantage has independent service requests.'),
   "documentsReady": zod.array(zod.enum(['Trade licence', 'Bank statements', 'VAT returns', 'Financial accounts', 'Owner identification'])).max(getStaffApplicantResponseApplicationsItemOneOneDocumentsReadyMax)
 }).and(zod.object({
   "id": zod.string(),
@@ -300,7 +1430,7 @@ export const ListStaffApplicationsResponse = zod.object({
   "answers": zod.array(zod.boolean()).min(listStaffApplicationsResponseItemsItemOneOneAnswersMin).max(listStaffApplicationsResponseItemsItemOneOneAnswersMax),
   "creditConsent": zod.boolean(),
   "termsConsent": zod.boolean(),
-  "advantageInterest": zod.boolean(),
+  "advantageInterest": zod.boolean().optional().describe('Historical compatibility only. Ignored for new facility requests; Advantage has independent service requests.'),
   "documentsReady": zod.array(zod.enum(['Trade licence', 'Bank statements', 'VAT returns', 'Financial accounts', 'Owner identification'])).max(listStaffApplicationsResponseItemsItemOneOneDocumentsReadyMax)
 }).and(zod.object({
   "id": zod.string(),
@@ -373,7 +1503,7 @@ export const UpdateStaffApplicationResponse = zod.object({
   "answers": zod.array(zod.boolean()).min(updateStaffApplicationResponseOneOneAnswersMin).max(updateStaffApplicationResponseOneOneAnswersMax),
   "creditConsent": zod.boolean(),
   "termsConsent": zod.boolean(),
-  "advantageInterest": zod.boolean(),
+  "advantageInterest": zod.boolean().optional().describe('Historical compatibility only. Ignored for new facility requests; Advantage has independent service requests.'),
   "documentsReady": zod.array(zod.enum(['Trade licence', 'Bank statements', 'VAT returns', 'Financial accounts', 'Owner identification'])).max(updateStaffApplicationResponseOneOneDocumentsReadyMax)
 }).and(zod.object({
   "id": zod.string(),
@@ -508,7 +1638,7 @@ export const ListApplicationsResponseItem = zod.object({
   "answers": zod.array(zod.boolean()).min(listApplicationsResponseOneAnswersMin).max(listApplicationsResponseOneAnswersMax),
   "creditConsent": zod.boolean(),
   "termsConsent": zod.boolean(),
-  "advantageInterest": zod.boolean(),
+  "advantageInterest": zod.boolean().optional().describe('Historical compatibility only. Ignored for new facility requests; Advantage has independent service requests.'),
   "documentsReady": zod.array(zod.enum(['Trade licence', 'Bank statements', 'VAT returns', 'Financial accounts', 'Owner identification'])).max(listApplicationsResponseOneDocumentsReadyMax)
 }).and(zod.object({
   "id": zod.string(),
@@ -561,7 +1691,7 @@ export const CreateApplicationBody = zod.object({
   "answers": zod.array(zod.boolean()).min(createApplicationBodyAnswersMin).max(createApplicationBodyAnswersMax),
   "creditConsent": zod.boolean(),
   "termsConsent": zod.boolean(),
-  "advantageInterest": zod.boolean(),
+  "advantageInterest": zod.boolean().optional().describe('Historical compatibility only. Ignored for new facility requests; Advantage has independent service requests.'),
   "documentsReady": zod.array(zod.enum(['Trade licence', 'Bank statements', 'VAT returns', 'Financial accounts', 'Owner identification'])).max(createApplicationBodyDocumentsReadyMax)
 })
 
@@ -601,7 +1731,7 @@ export const CreateApplicationResponse = zod.object({
   "answers": zod.array(zod.boolean()).min(createApplicationResponseOneAnswersMin).max(createApplicationResponseOneAnswersMax),
   "creditConsent": zod.boolean(),
   "termsConsent": zod.boolean(),
-  "advantageInterest": zod.boolean(),
+  "advantageInterest": zod.boolean().optional().describe('Historical compatibility only. Ignored for new facility requests; Advantage has independent service requests.'),
   "documentsReady": zod.array(zod.enum(['Trade licence', 'Bank statements', 'VAT returns', 'Financial accounts', 'Owner identification'])).max(createApplicationResponseOneDocumentsReadyMax)
 }).and(zod.object({
   "id": zod.string(),
@@ -666,7 +1796,7 @@ export const UpdateApplicationResponse = zod.object({
   "answers": zod.array(zod.boolean()).min(updateApplicationResponseOneAnswersMin).max(updateApplicationResponseOneAnswersMax),
   "creditConsent": zod.boolean(),
   "termsConsent": zod.boolean(),
-  "advantageInterest": zod.boolean(),
+  "advantageInterest": zod.boolean().optional().describe('Historical compatibility only. Ignored for new facility requests; Advantage has independent service requests.'),
   "documentsReady": zod.array(zod.enum(['Trade licence', 'Bank statements', 'VAT returns', 'Financial accounts', 'Owner identification'])).max(updateApplicationResponseOneDocumentsReadyMax)
 }).and(zod.object({
   "id": zod.string(),

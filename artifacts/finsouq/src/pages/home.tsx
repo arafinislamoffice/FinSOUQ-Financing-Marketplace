@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useLocation } from 'wouter';
+import { Link, useLocation } from 'wouter';
 import { Plus, Check } from 'lucide-react';
 import type { InterestInputKind } from '@workspace/api-client-react';
 import { SiteNav, SiteFooter, ArrowBtn, useReveal, goToAnchor } from '@/components/site';
@@ -81,7 +81,7 @@ export default function Home() {
       <section className="py-[110px]">
         <div className="mx-auto max-w-[1240px] px-6">
           <div className="reveal grid grid-cols-2 border-y border-ink md:grid-cols-4">
-            {[['4', 'product categories, one application'], ['1', 'profile shared with every matched financier'], ['~15', 'minutes from sign-up to submission'], ['0', 'approval-odds guesswork. Lenders decide.']].map(([b, s], i) => (
+            {[['4', 'product categories, one application'], ['1', 'application, shared only with your selections'], ['~15', 'minutes from sign-up to submission'], ['0', 'approval-odds guesswork. Lenders decide.']].map(([b, s], i) => (
               <div key={i} className={cn('px-6 py-8', i < 3 && 'md:border-r', i % 2 === 0 && 'border-r', i < 2 && 'border-b md:border-b-0')}>
                 <b className="inline-block rounded-lg bg-sun px-2.5 py-1 font-display text-[44px] font-bold leading-none tracking-tight">{b}</b>
                 <span className="mt-2.5 block text-[14px] text-stone">{s}</span>
@@ -152,12 +152,12 @@ export default function Home() {
               </div>
             ))}
           </div>
-          <p className="reveal mt-6 max-w-3xl text-[13px] text-[#8a8473]">Today this site covers business details, pre-screening, financing request, checklist readiness and a saved intake. Accounts, uploads, matching and forwarding are not live yet.</p>
+          <p className="reveal mt-6 max-w-3xl text-[13px] text-[#8a8473]">Today this site covers business details, pre-screening, financing request, checklist readiness and a saved intake. Matching is criteria-based: you see financiers only after your checklist meets their configured rules, and FinSOUQ staff forward your request manually to the financiers you choose. No approval is guaranteed.</p>
           <div className="mt-14 grid gap-4 md:grid-cols-3">
             {[
               ['Pre-qualified', 'All knockout checks passed. You continue to select your financing and complete the document checklist.', 'bg-sun'],
               ['With conditions', 'Knockouts passed, some answers flagged. You can continue; we show what the flags are and how they affect matching.', 'bg-[linear-gradient(90deg,#ffcc00_50%,transparent_50%)]'],
-              ['Not yet eligible', 'We show exactly what to fix and when to re-check. You can save the intake and register interest in an advisory call.', ''],
+              ['Pre-check flagged', 'Review the concerns and continue. This indicative result does not block matching against the criteria saved for each financier.', ''],
             ].map(([h, p, dot]) => (
               <div key={h} className="reveal rounded-[14px] border border-[#2c2a22] p-6">
                 <div className="mb-2.5 flex items-center gap-2 text-[13px] font-semibold"><i className={cn('h-2.5 w-2.5 rounded-full border-[1.5px] border-sun', dot)} />{h}</div>
@@ -183,13 +183,13 @@ export default function Home() {
                   <li key={l} className="flex gap-2.5"><span className="mt-0.5 grid h-[18px] w-[18px] flex-none place-items-center rounded-full bg-sun text-ink"><Check className="h-3 w-3" strokeWidth={3} /></span>{l}</li>
                 ))}
               </ul>
-              <ArrowBtn onClick={() => apply({ advantage: '1' })} className="mt-auto border-sun bg-sun text-ink" data-testid="button-advantage">Register Advantage interest</ArrowBtn>
-              <p className="mt-3 text-center text-[12px] text-paper/50">Interest only. No payment is taken on this site.</p>
+              <ArrowBtn onClick={() => setLocation('/advantage')} className="mt-auto border-sun bg-sun text-ink" data-testid="button-advantage">Request Advantage</ArrowBtn>
+              <p className="mt-3 text-center text-[12px] text-paper/50">Request only. No payment is taken on this site.</p>
             </div>
             <div className="reveal flex flex-col justify-center gap-3.5 p-2 md:p-8">
               <h3 className="text-2xl font-bold">Applying is free</h3>
               <p className="text-stone">The FinSOUQ journey itself, from pre-screening and the document checklist to matching and tracking, is free for SMEs.</p>
-              <p className="text-stone">Advantage is a separate, paid service: AED 499 one-time (AED 475.24 + AED 23.76 VAT). Add it at any time after you pre-qualify.</p>
+              <p className="text-stone">Advantage is a separate, paid service: AED 499 one-time (AED 475.24 + AED 23.76 VAT). It is independent of matching: there is no prerequisite, and it does not change eligibility, match order or forwarding.</p>
               <p className="text-stone">The Bluebay credit score is an internal assessment to support your application. Each financier still makes its own credit decision.</p>
             </div>
           </div>
@@ -226,7 +226,7 @@ export default function Home() {
                     </button>
                   </h3>
                   <div id={`faq-${i}`} role="region" aria-labelledby={`faq-q-${i}`} className={cn('grid transition-[grid-template-rows] duration-300', open ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]')}>
-                    <div className="overflow-hidden"><p className="mb-6 max-w-[760px] text-stone">{a}</p></div>
+                    <div className="overflow-hidden"><p className="mb-6 max-w-[760px] text-stone">{a}{q === 'What is FinSOUQ Advantage?' && <> <Link href="/advantage" className="font-semibold text-ink underline decoration-sun decoration-[3px] underline-offset-2" data-testid="link-faq-advantage">Go to FinSOUQ Advantage</Link></>}</p></div>
                   </div>
                 </div>
               );

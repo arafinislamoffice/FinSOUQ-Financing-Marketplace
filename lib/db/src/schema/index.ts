@@ -21,3 +21,7 @@ export * from "./applications";
 export * from "./interests";
 export * from "./accounts";
 export * from "./audit";
+export * from "./financiers";
+export * from "./matching-checklists";
+export * from "./referrals";
+export * from "./advantage-requests";

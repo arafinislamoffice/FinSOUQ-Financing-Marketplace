@@ -104,9 +104,9 @@ function EditorBody({ app, onClose }: { app: StaffApplication; onClose: () => vo
       <DialogDescription className="text-stone"><span className="font-mono">{app.reference}</span> · {fmtAED(app.amount)} · {app.tenorMonths} months · {app.products.join(', ')}</DialogDescription>
       <dl className="mt-4 grid gap-3 rounded-xl bg-sand p-4 text-[13.5px] sm:grid-cols-2">
         <div><dt className="eyebrow text-stone">Contact</dt><dd>{app.email}<br />{app.mobile}</dd></div>
-        <div><dt className="eyebrow text-stone">Screening</dt><dd className="font-semibold">{app.screening.label}</dd></div>
+        <div><dt className="eyebrow text-stone">Indicative pre-check</dt><dd className="font-semibold">{app.screening.eligible ? app.screening.label : 'Pre-check flagged'}</dd></div>
         <div><dt className="eyebrow text-stone">Documents ready</dt><dd>{app.documentsReady.length}/5 {app.documentsReady.length ? `· ${app.documentsReady.join(', ')}` : ''}</dd></div>
-        <div><dt className="eyebrow text-stone">Owner</dt><dd>{app.applicantId ? 'Linked account' : 'Unclaimed (legacy browser intake)'}{app.advantageInterest && ' · Advantage interest'}</dd></div>
+        <div><dt className="eyebrow text-stone">Owner</dt><dd>{app.applicantId ? 'Linked account' : 'Unclaimed (legacy browser intake)'}</dd></div>
       </dl>
       <fieldset className="mt-5">
         <legend className="mb-2 text-[12px] font-bold uppercase tracking-[0.08em] text-stone">Workflow status</legend>
