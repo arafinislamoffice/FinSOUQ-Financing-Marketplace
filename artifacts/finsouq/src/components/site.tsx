@@ -1,6 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'wouter';
-import { Menu, X, ArrowRight } from 'lucide-react';
+import { Menu, X, ArrowRight, LogOut } from 'lucide-react';
+import { useAuth, useClerk } from '@clerk/react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useAccount, isStaff } from '@/lib/account';
 import { cn } from '@/lib/utils';
 
 export function Logo({ className }: { className?: string }) {
@@ -65,8 +68,8 @@ export function SiteNav({ solidAlways = false }: { solidAlways?: boolean }) {
           ))}
         </div>
         <div className="flex items-center gap-2">
-          <Link href="/applications" className="hidden rounded-full border-[1.5px] border-ink px-4 py-2 text-[14px] font-semibold transition-transform hover:-translate-y-px sm:inline-flex" data-testid="link-my-applications">My applications</Link>
-          <Link href="/apply" className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-ink bg-ink px-4 py-2 text-[14px] font-semibold text-paper transition-transform hover:-translate-y-px" data-testid="link-nav-apply">Check eligibility</Link>
+          <AuthLinks />
+          <Link href="/apply" className="hidden items-center gap-2 rounded-full border-[1.5px] border-ink bg-ink px-4 py-2 text-[14px] font-semibold text-paper transition-transform hover:-translate-y-px sm:inline-flex" data-testid="link-nav-apply">Check eligibility</Link>
           <button className="p-2 lg:hidden" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen(!open)} data-testid="button-menu">
             {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
           </button>
@@ -77,7 +80,7 @@ export function SiteNav({ solidAlways = false }: { solidAlways?: boolean }) {
           {anchors.map(([id, label]) => (
             <button key={id} onClick={() => jump(id)} className="block w-full border-b border-ink/10 py-3 text-left font-display text-xl font-bold">{label}</button>
           ))}
-          <Link href="/applications" onClick={() => setOpen(false)} className="block py-3 font-display text-xl font-bold">My applications</Link>
+          <MobileAuthLinks close={() => setOpen(false)} />
         </div>
       )}
     </nav>
@@ -146,5 +149,57 @@ export function PageShell({ children }: { children: ReactNode }) {
       <main className="flex-1 pt-[72px]">{children}</main>
       <SiteFooter />
     </div>
+  );
+}
+
+function useSignOut() {
+  const { signOut } = useClerk();
+  const qc = useQueryClient();
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+  return () => { qc.clear(); void signOut({ redirectUrl: base || '/' }); };
+}
+
+const pill = 'hidden rounded-full border-[1.5px] border-ink px-4 py-2 text-[14px] font-semibold transition-transform hover:-translate-y-px sm:inline-flex';
+
+function AuthLinks() {
+  const { isLoaded, isSignedIn } = useAuth();
+  const { data } = useAccount();
+  const [location] = useLocation();
+  const out = useSignOut();
+  if (!isLoaded) return <span className="hidden h-9 w-40 animate-pulse rounded-full bg-ink/10 sm:block" aria-hidden />;
+  if (!isSignedIn) {
+    return (
+      <>
+        <Link href="/sign-in" className="hidden px-3 py-2 text-[14px] font-semibold opacity-80 hover:opacity-100 sm:inline-flex" data-testid="link-sign-in">Sign in</Link>
+        <Link href="/sign-up" className={pill} data-testid="link-sign-up">Create account</Link>
+      </>
+    );
+  }
+  const active = (p: string) => location.startsWith(p) ? 'bg-ink/10' : '';
+  return (
+    <div className="hidden items-center gap-1 text-[14px] font-semibold sm:flex animate-in fade-in duration-300">
+      {isStaff(data) && <Link href="/staff" className={cn('rounded-full px-3 py-2 hover:bg-ink/10', active('/staff'))} data-testid="link-staff">Staff</Link>}
+      <Link href="/applications" className={cn('rounded-full px-3 py-2 hover:bg-ink/10', active('/applications'))} data-testid="link-my-applications">Applications</Link>
+      <Link href="/profile" className={cn('rounded-full px-3 py-2 hover:bg-ink/10', active('/profile'))} data-testid="link-profile">Profile</Link>
+      <button onClick={out} className="grid h-9 w-9 place-items-center rounded-full hover:bg-ink/10" aria-label="Log out" title="Log out" data-testid="button-logout"><LogOut className="h-4 w-4" /></button>
+    </div>
+  );
+}
+
+function MobileAuthLinks({ close }: { close: () => void }) {
+  const { isLoaded, isSignedIn } = useAuth();
+  const { data } = useAccount();
+  const out = useSignOut();
+  const cls = 'block py-3 font-display text-xl font-bold';
+  if (!isLoaded) return null;
+  if (!isSignedIn) return (<><Link href="/sign-in" onClick={close} className={cls}>Sign in</Link><Link href="/sign-up" onClick={close} className={cls}>Create account</Link><Link href="/apply" onClick={close} className={cls}>Check eligibility</Link></>);
+  return (
+    <>
+      <Link href="/applications" onClick={close} className={cls}>My applications</Link>
+      <Link href="/profile" onClick={close} className={cls}>Business profile</Link>
+      <Link href="/apply" onClick={close} className={cls}>New pre-check</Link>
+      {isStaff(data) && <Link href="/staff" onClick={close} className={cls}>Staff console</Link>}
+      <button onClick={() => { close(); out(); }} className={cn(cls, 'w-full text-left')} data-testid="button-logout-mobile">Log out</button>
+    </>
   );
 }

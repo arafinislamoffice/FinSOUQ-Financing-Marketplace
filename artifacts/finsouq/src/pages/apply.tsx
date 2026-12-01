@@ -7,6 +7,8 @@ import {
 } from '@workspace/api-client-react';
 import { ArrowLeft, Check, Loader2, AlertTriangle, ShieldCheck, Info } from 'lucide-react';
 import { PageShell, ArrowBtn } from '@/components/site';
+import { useMe } from '@/lib/account';
+import { STATUS, normaliseMobile } from '@/lib/status';
 import { InterestDialog } from '@/components/interest-dialog';
 import { AUTHORITIES, SECTORS, QUESTIONS, PRODUCTS, DOCUMENTS, errorMessage, fmtAED } from '@/lib/content';
 import { cn } from '@/lib/utils';
@@ -15,24 +17,18 @@ const STEPS = ['Business', 'Pre-screen', 'Result', 'Financing', 'Checklist', 'Co
 const field = 'w-full rounded-[10px] border-[1.5px] border-input bg-card px-3.5 py-3 text-[15px] outline-none transition-colors focus:border-ink';
 const label = 'mb-1.5 block text-[12px] font-bold uppercase tracking-[0.08em] text-stone';
 
-function normaliseMobile(v: string) {
-  let d = v.replace(/\D/g, '');
-  if (d.startsWith('00')) d = d.slice(2);
-  if (d.startsWith('971')) d = d.slice(3);
-  if (d.startsWith('0')) d = d.slice(1);
-  return '+971' + d;
-}
-
 export default function Apply() {
   const search = useSearch();
   const params = useMemo(() => new URLSearchParams(search), [search]);
   const qc = useQueryClient();
+  const me = useMe();
+  const prof = me.profile;
   const screen = useScreenBusiness();
   const create = useCreateApplication({ mutation: { onSuccess: () => qc.invalidateQueries({ queryKey: getListApplicationsQueryKey() }) } });
 
   const [step, setStep] = useState(0);
   const [err, setErr] = useState('');
-  const [biz, setBiz] = useState({ co: '', auth: AUTHORITIES[0], sec: SECTORS[0], em: '', mob: '' });
+  const [biz, setBiz] = useState(() => ({ co: prof?.companyName ?? '', auth: prof?.authority ?? AUTHORITIES[0], sec: prof?.sector ?? SECTORS[0], em: prof?.email ?? '', mob: prof?.mobile ?? '' }));
   const [answers, setAnswers] = useState<(boolean | null)[]>(Array(10).fill(null));
   const [credit, setCredit] = useState(false);
   const [result, setResult] = useState<ScreeningResult | null>(null);
@@ -107,12 +103,12 @@ export default function Apply() {
       <div className="mx-auto max-w-[880px] px-6 py-12">
         <div key={step} className="animate-in fade-in slide-in-from-bottom-3 duration-500">
           {step === 0 && (
-            <Card eyebrow="Step 1 of 6" title="About your business" sub="Basic details so we can screen against the right financiers.">
+            <Card eyebrow="Step 1 of 6" title="About your business" sub={prof ? <>Prefilled from your <Link href="/profile" className="font-semibold underline decoration-sun decoration-[3px] underline-offset-2">business profile</Link>. Changes here apply to this application only.</> : <>Basic details so we can screen against the right financiers. Save a <Link href="/profile" className="font-semibold underline decoration-sun decoration-[3px] underline-offset-2">business profile</Link> to skip this next time.</>}>
               <div className="space-y-4">
                 <div><label className={label} htmlFor="f-co">Company name (as on trade licence)</label><input id="f-co" className={field} value={biz.co} onChange={(e) => setBiz({ ...biz, co: e.target.value })} data-testid="input-company" /></div>
                 <div className="grid gap-4 sm:grid-cols-2">
-                  <div><label className={label} htmlFor="f-auth">Issuing authority</label><select id="f-auth" className={field} value={biz.auth} onChange={(e) => setBiz({ ...biz, auth: e.target.value })} data-testid="select-authority">{AUTHORITIES.map((a) => <option key={a}>{a}</option>)}</select></div>
-                  <div><label className={label} htmlFor="f-sec">Sector</label><select id="f-sec" className={field} value={biz.sec} onChange={(e) => setBiz({ ...biz, sec: e.target.value })} data-testid="select-sector">{SECTORS.map((a) => <option key={a}>{a}</option>)}</select></div>
+                  <div><label className={label} htmlFor="f-auth">Issuing authority</label><select id="f-auth" className={field} value={biz.auth} onChange={(e) => setBiz({ ...biz, auth: e.target.value })} data-testid="select-authority">{(AUTHORITIES.includes(biz.auth) ? AUTHORITIES : [biz.auth, ...AUTHORITIES]).map((a) => <option key={a}>{a}</option>)}</select></div>
+                  <div><label className={label} htmlFor="f-sec">Sector</label><select id="f-sec" className={field} value={biz.sec} onChange={(e) => setBiz({ ...biz, sec: e.target.value })} data-testid="select-sector">{(SECTORS.includes(biz.sec) ? SECTORS : [biz.sec, ...SECTORS]).map((a) => <option key={a}>{a}</option>)}</select></div>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div><label className={label} htmlFor="f-em">Work email</label><input id="f-em" type="email" className={field} value={biz.em} onChange={(e) => setBiz({ ...biz, em: e.target.value })} data-testid="input-email" /></div>
@@ -241,13 +237,14 @@ export default function Apply() {
               <h2 className="text-[clamp(30px,4vw,44px)] font-extrabold">Thanks, {saved.companyName}.</h2>
               <div className="mt-6 grid gap-4 sm:grid-cols-3">
                 <div className="rounded-xl bg-ink p-4 text-paper"><div className="eyebrow text-sun">Reference</div><div className="mt-1 font-mono text-lg font-semibold" data-testid="text-reference">{saved.reference}</div></div>
-                <div className="rounded-xl border border-input p-4"><div className="eyebrow text-stone">Status</div><div className="mt-1 font-semibold" data-testid="text-status">{saved.status === 'not_eligible' ? 'Not yet eligible' : 'Intake saved'}</div></div>
+                <div className="rounded-xl border border-input p-4"><div className="eyebrow text-stone">Status</div><div className="mt-1 font-semibold" data-testid="text-status">{STATUS[saved.status].label}</div></div>
                 <div className="rounded-xl border border-input p-4"><div className="eyebrow text-stone">Screening</div><div className="mt-1 font-semibold">{saved.screening.label}</div></div>
               </div>
               <div className="mt-6 rounded-xl bg-sand p-5 text-[14px] leading-relaxed text-ink-2">
                 <p className="mb-2 font-semibold text-ink">What this does and does not mean</p>
                 <ul className="list-disc space-y-1 pl-5">
-                  <li>Your intake is stored and visible only in this browser, under My applications.</li>
+                  <li>Your intake is saved to your FinSOUQ account and listed under My applications, on any device you sign in from.</li>
+                  <li>FinSOUQ staff may review it and update its workflow status. That is not a credit decision.</li>
                   <li>No credit report has been retrieved, and nothing has been sent to any bank or financier.</li>
                   <li>No email has been sent and no call has been booked.</li>
                   {saved.advantageInterest && <li>Your Advantage interest is noted. No review is reserved and no payment has been taken.</li>}

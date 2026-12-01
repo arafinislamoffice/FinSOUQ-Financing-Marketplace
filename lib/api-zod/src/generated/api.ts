@@ -8,6 +8,449 @@
 import * as zod from 'zod';
 
 
+export const getCurrentAccountResponseProfileOneOneContactNameMin = 2;
+export const getCurrentAccountResponseProfileOneOneContactNameMax = 150;
+
+export const getCurrentAccountResponseProfileOneOneCompanyNameMin = 2;
+export const getCurrentAccountResponseProfileOneOneCompanyNameMax = 200;
+
+export const getCurrentAccountResponseProfileOneOneAuthorityMax = 100;
+
+export const getCurrentAccountResponseProfileOneOneSectorMax = 100;
+
+export const getCurrentAccountResponseProfileOneOneEmailMax = 254;
+
+export const getCurrentAccountResponseProfileOneOneMobileRegExp = new RegExp('^\\+9715[0-9]{8}$');
+export const getCurrentAccountResponseProfileOneOneLicenceNumberMax = 100;
+
+export const getCurrentAccountResponseProfileOneOneAddressMax = 500;
+
+
+
+export const GetCurrentAccountResponse = zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "role": zod.enum(['applicant', 'staff', 'admin']),
+  "profile": zod.union([zod.object({
+  "contactName": zod.string().min(getCurrentAccountResponseProfileOneOneContactNameMin).max(getCurrentAccountResponseProfileOneOneContactNameMax),
+  "companyName": zod.string().min(getCurrentAccountResponseProfileOneOneCompanyNameMin).max(getCurrentAccountResponseProfileOneOneCompanyNameMax),
+  "authority": zod.string().min(1).max(getCurrentAccountResponseProfileOneOneAuthorityMax),
+  "sector": zod.string().min(1).max(getCurrentAccountResponseProfileOneOneSectorMax),
+  "email": zod.email().max(getCurrentAccountResponseProfileOneOneEmailMax),
+  "mobile": zod.string().regex(getCurrentAccountResponseProfileOneOneMobileRegExp),
+  "emirate": zod.enum(['Dubai', 'Abu Dhabi', 'Sharjah', 'Ajman', 'Umm Al Quwain', 'Ras Al Khaimah', 'Fujairah']),
+  "licenceNumber": zod.string().max(getCurrentAccountResponseProfileOneOneLicenceNumberMax),
+  "address": zod.string().max(getCurrentAccountResponseProfileOneOneAddressMax)
+}).and(zod.object({
+  "updatedAt": zod.coerce.date()
+})),zod.null()]),
+  "recoverableApplications": zod.int()
+})
+
+
+export const saveProfileBodyContactNameMin = 2;
+export const saveProfileBodyContactNameMax = 150;
+
+export const saveProfileBodyCompanyNameMin = 2;
+export const saveProfileBodyCompanyNameMax = 200;
+
+export const saveProfileBodyAuthorityMax = 100;
+
+export const saveProfileBodySectorMax = 100;
+
+export const saveProfileBodyEmailMax = 254;
+
+export const saveProfileBodyMobileRegExp = new RegExp('^\\+9715[0-9]{8}$');
+export const saveProfileBodyLicenceNumberMax = 100;
+
+export const saveProfileBodyAddressMax = 500;
+
+
+
+export const SaveProfileBody = zod.object({
+  "contactName": zod.string().min(saveProfileBodyContactNameMin).max(saveProfileBodyContactNameMax),
+  "companyName": zod.string().min(saveProfileBodyCompanyNameMin).max(saveProfileBodyCompanyNameMax),
+  "authority": zod.string().min(1).max(saveProfileBodyAuthorityMax),
+  "sector": zod.string().min(1).max(saveProfileBodySectorMax),
+  "email": zod.email().max(saveProfileBodyEmailMax),
+  "mobile": zod.string().regex(saveProfileBodyMobileRegExp),
+  "emirate": zod.enum(['Dubai', 'Abu Dhabi', 'Sharjah', 'Ajman', 'Umm Al Quwain', 'Ras Al Khaimah', 'Fujairah']),
+  "licenceNumber": zod.string().max(saveProfileBodyLicenceNumberMax),
+  "address": zod.string().max(saveProfileBodyAddressMax)
+})
+
+export const saveProfileResponseOneContactNameMin = 2;
+export const saveProfileResponseOneContactNameMax = 150;
+
+export const saveProfileResponseOneCompanyNameMin = 2;
+export const saveProfileResponseOneCompanyNameMax = 200;
+
+export const saveProfileResponseOneAuthorityMax = 100;
+
+export const saveProfileResponseOneSectorMax = 100;
+
+export const saveProfileResponseOneEmailMax = 254;
+
+export const saveProfileResponseOneMobileRegExp = new RegExp('^\\+9715[0-9]{8}$');
+export const saveProfileResponseOneLicenceNumberMax = 100;
+
+export const saveProfileResponseOneAddressMax = 500;
+
+
+
+export const SaveProfileResponse = zod.object({
+  "contactName": zod.string().min(saveProfileResponseOneContactNameMin).max(saveProfileResponseOneContactNameMax),
+  "companyName": zod.string().min(saveProfileResponseOneCompanyNameMin).max(saveProfileResponseOneCompanyNameMax),
+  "authority": zod.string().min(1).max(saveProfileResponseOneAuthorityMax),
+  "sector": zod.string().min(1).max(saveProfileResponseOneSectorMax),
+  "email": zod.email().max(saveProfileResponseOneEmailMax),
+  "mobile": zod.string().regex(saveProfileResponseOneMobileRegExp),
+  "emirate": zod.enum(['Dubai', 'Abu Dhabi', 'Sharjah', 'Ajman', 'Umm Al Quwain', 'Ras Al Khaimah', 'Fujairah']),
+  "licenceNumber": zod.string().max(saveProfileResponseOneLicenceNumberMax),
+  "address": zod.string().max(saveProfileResponseOneAddressMax)
+}).and(zod.object({
+  "updatedAt": zod.coerce.date()
+}))
+
+
+export const ClaimBrowserApplicationsResponse = zod.object({
+  "claimed": zod.int()
+})
+
+
+export const listStaffApplicantsQuerySearchMax = 200;
+
+export const listStaffApplicantsQueryPageDefault = 1;
+
+
+
+export const ListStaffApplicantsQueryParams = zod.object({
+  "search": zod.coerce.string().max(listStaffApplicantsQuerySearchMax).optional(),
+  "page": zod.coerce.number().int().min(1).default(listStaffApplicantsQueryPageDefault)
+})
+
+export const ListStaffApplicantsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "role": zod.enum(['applicant', 'staff', 'admin']),
+  "companyName": zod.string(),
+  "contactName": zod.string(),
+  "createdAt": zod.coerce.date()
+})),
+  "total": zod.int(),
+  "page": zod.int(),
+  "pageSize": zod.int()
+})
+
+
+export const GetStaffApplicantParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const getStaffApplicantResponseProfileOneOneContactNameMin = 2;
+export const getStaffApplicantResponseProfileOneOneContactNameMax = 150;
+
+export const getStaffApplicantResponseProfileOneOneCompanyNameMin = 2;
+export const getStaffApplicantResponseProfileOneOneCompanyNameMax = 200;
+
+export const getStaffApplicantResponseProfileOneOneAuthorityMax = 100;
+
+export const getStaffApplicantResponseProfileOneOneSectorMax = 100;
+
+export const getStaffApplicantResponseProfileOneOneEmailMax = 254;
+
+export const getStaffApplicantResponseProfileOneOneMobileRegExp = new RegExp('^\\+9715[0-9]{8}$');
+export const getStaffApplicantResponseProfileOneOneLicenceNumberMax = 100;
+
+export const getStaffApplicantResponseProfileOneOneAddressMax = 500;
+
+export const getStaffApplicantResponseApplicationsItemOneOneCompanyNameMin = 2;
+export const getStaffApplicantResponseApplicationsItemOneOneCompanyNameMax = 200;
+
+export const getStaffApplicantResponseApplicationsItemOneOneAuthorityMax = 100;
+
+export const getStaffApplicantResponseApplicationsItemOneOneSectorMax = 100;
+
+export const getStaffApplicantResponseApplicationsItemOneOneEmailMax = 254;
+
+export const getStaffApplicantResponseApplicationsItemOneOneMobileRegExp = new RegExp('^\\+9715[0-9]{8}$');
+export const getStaffApplicantResponseApplicationsItemOneOneProductsMax = 3;
+
+export const getStaffApplicantResponseApplicationsItemOneOneAmountMin = 10000;
+export const getStaffApplicantResponseApplicationsItemOneOneAmountMax = 100000000;
+
+export const getStaffApplicantResponseApplicationsItemOneOneTenorMonthsMax = 120;
+
+export const getStaffApplicantResponseApplicationsItemOneOneAnswersMin = 10;
+export const getStaffApplicantResponseApplicationsItemOneOneAnswersMax = 10;
+
+export const getStaffApplicantResponseApplicationsItemOneOneDocumentsReadyMax = 5;
+
+
+
+export const GetStaffApplicantResponse = zod.object({
+  "applicant": zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "role": zod.enum(['applicant', 'staff', 'admin']),
+  "companyName": zod.string(),
+  "contactName": zod.string(),
+  "createdAt": zod.coerce.date()
+}),
+  "profile": zod.union([zod.object({
+  "contactName": zod.string().min(getStaffApplicantResponseProfileOneOneContactNameMin).max(getStaffApplicantResponseProfileOneOneContactNameMax),
+  "companyName": zod.string().min(getStaffApplicantResponseProfileOneOneCompanyNameMin).max(getStaffApplicantResponseProfileOneOneCompanyNameMax),
+  "authority": zod.string().min(1).max(getStaffApplicantResponseProfileOneOneAuthorityMax),
+  "sector": zod.string().min(1).max(getStaffApplicantResponseProfileOneOneSectorMax),
+  "email": zod.email().max(getStaffApplicantResponseProfileOneOneEmailMax),
+  "mobile": zod.string().regex(getStaffApplicantResponseProfileOneOneMobileRegExp),
+  "emirate": zod.enum(['Dubai', 'Abu Dhabi', 'Sharjah', 'Ajman', 'Umm Al Quwain', 'Ras Al Khaimah', 'Fujairah']),
+  "licenceNumber": zod.string().max(getStaffApplicantResponseProfileOneOneLicenceNumberMax),
+  "address": zod.string().max(getStaffApplicantResponseProfileOneOneAddressMax)
+}).and(zod.object({
+  "updatedAt": zod.coerce.date()
+})),zod.null()]),
+  "applications": zod.array(zod.object({
+  "companyName": zod.string().min(getStaffApplicantResponseApplicationsItemOneOneCompanyNameMin).max(getStaffApplicantResponseApplicationsItemOneOneCompanyNameMax),
+  "authority": zod.string().min(1).max(getStaffApplicantResponseApplicationsItemOneOneAuthorityMax),
+  "sector": zod.string().min(1).max(getStaffApplicantResponseApplicationsItemOneOneSectorMax),
+  "email": zod.email().max(getStaffApplicantResponseApplicationsItemOneOneEmailMax),
+  "mobile": zod.string().regex(getStaffApplicantResponseApplicationsItemOneOneMobileRegExp),
+  "products": zod.array(zod.enum(['SME Financing', 'Guarantees', 'Leasing'])).min(1).max(getStaffApplicantResponseApplicationsItemOneOneProductsMax),
+  "amount": zod.number().min(getStaffApplicantResponseApplicationsItemOneOneAmountMin).max(getStaffApplicantResponseApplicationsItemOneOneAmountMax),
+  "tenorMonths": zod.int().min(1).max(getStaffApplicantResponseApplicationsItemOneOneTenorMonthsMax),
+  "answers": zod.array(zod.boolean()).min(getStaffApplicantResponseApplicationsItemOneOneAnswersMin).max(getStaffApplicantResponseApplicationsItemOneOneAnswersMax),
+  "creditConsent": zod.boolean(),
+  "termsConsent": zod.boolean(),
+  "advantageInterest": zod.boolean(),
+  "documentsReady": zod.array(zod.enum(['Trade licence', 'Bank statements', 'VAT returns', 'Financial accounts', 'Owner identification'])).max(getStaffApplicantResponseApplicationsItemOneOneDocumentsReadyMax)
+}).and(zod.object({
+  "id": zod.string(),
+  "reference": zod.string(),
+  "status": zod.enum(['intake_saved', 'not_eligible', 'withdrawn', 'under_review', 'awaiting_information', 'ready_for_matching', 'closed']),
+  "createdAt": zod.coerce.date(),
+  "screening": zod.object({
+  "eligible": zod.boolean(),
+  "label": zod.string(),
+  "conditions": zod.array(zod.string()),
+  "blockers": zod.array(zod.string())
+})
+})).and(zod.object({
+  "applicantId": zod.string().nullable(),
+  "staffNotes": zod.string(),
+  "updatedAt": zod.coerce.date()
+}))),
+  "activity": zod.array(zod.object({
+  "id": zod.string(),
+  "action": zod.string(),
+  "createdAt": zod.coerce.date()
+}))
+})
+
+
+export const listStaffApplicationsQuerySearchMax = 200;
+
+export const listStaffApplicationsQueryStatusMax = 40;
+
+export const listStaffApplicationsQueryPageDefault = 1;
+
+
+
+export const ListStaffApplicationsQueryParams = zod.object({
+  "search": zod.coerce.string().max(listStaffApplicationsQuerySearchMax).optional(),
+  "status": zod.coerce.string().max(listStaffApplicationsQueryStatusMax).optional(),
+  "page": zod.coerce.number().int().min(1).default(listStaffApplicationsQueryPageDefault)
+})
+
+export const listStaffApplicationsResponseItemsItemOneOneCompanyNameMin = 2;
+export const listStaffApplicationsResponseItemsItemOneOneCompanyNameMax = 200;
+
+export const listStaffApplicationsResponseItemsItemOneOneAuthorityMax = 100;
+
+export const listStaffApplicationsResponseItemsItemOneOneSectorMax = 100;
+
+export const listStaffApplicationsResponseItemsItemOneOneEmailMax = 254;
+
+export const listStaffApplicationsResponseItemsItemOneOneMobileRegExp = new RegExp('^\\+9715[0-9]{8}$');
+export const listStaffApplicationsResponseItemsItemOneOneProductsMax = 3;
+
+export const listStaffApplicationsResponseItemsItemOneOneAmountMin = 10000;
+export const listStaffApplicationsResponseItemsItemOneOneAmountMax = 100000000;
+
+export const listStaffApplicationsResponseItemsItemOneOneTenorMonthsMax = 120;
+
+export const listStaffApplicationsResponseItemsItemOneOneAnswersMin = 10;
+export const listStaffApplicationsResponseItemsItemOneOneAnswersMax = 10;
+
+export const listStaffApplicationsResponseItemsItemOneOneDocumentsReadyMax = 5;
+
+
+
+export const ListStaffApplicationsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "companyName": zod.string().min(listStaffApplicationsResponseItemsItemOneOneCompanyNameMin).max(listStaffApplicationsResponseItemsItemOneOneCompanyNameMax),
+  "authority": zod.string().min(1).max(listStaffApplicationsResponseItemsItemOneOneAuthorityMax),
+  "sector": zod.string().min(1).max(listStaffApplicationsResponseItemsItemOneOneSectorMax),
+  "email": zod.email().max(listStaffApplicationsResponseItemsItemOneOneEmailMax),
+  "mobile": zod.string().regex(listStaffApplicationsResponseItemsItemOneOneMobileRegExp),
+  "products": zod.array(zod.enum(['SME Financing', 'Guarantees', 'Leasing'])).min(1).max(listStaffApplicationsResponseItemsItemOneOneProductsMax),
+  "amount": zod.number().min(listStaffApplicationsResponseItemsItemOneOneAmountMin).max(listStaffApplicationsResponseItemsItemOneOneAmountMax),
+  "tenorMonths": zod.int().min(1).max(listStaffApplicationsResponseItemsItemOneOneTenorMonthsMax),
+  "answers": zod.array(zod.boolean()).min(listStaffApplicationsResponseItemsItemOneOneAnswersMin).max(listStaffApplicationsResponseItemsItemOneOneAnswersMax),
+  "creditConsent": zod.boolean(),
+  "termsConsent": zod.boolean(),
+  "advantageInterest": zod.boolean(),
+  "documentsReady": zod.array(zod.enum(['Trade licence', 'Bank statements', 'VAT returns', 'Financial accounts', 'Owner identification'])).max(listStaffApplicationsResponseItemsItemOneOneDocumentsReadyMax)
+}).and(zod.object({
+  "id": zod.string(),
+  "reference": zod.string(),
+  "status": zod.enum(['intake_saved', 'not_eligible', 'withdrawn', 'under_review', 'awaiting_information', 'ready_for_matching', 'closed']),
+  "createdAt": zod.coerce.date(),
+  "screening": zod.object({
+  "eligible": zod.boolean(),
+  "label": zod.string(),
+  "conditions": zod.array(zod.string()),
+  "blockers": zod.array(zod.string())
+})
+})).and(zod.object({
+  "applicantId": zod.string().nullable(),
+  "staffNotes": zod.string(),
+  "updatedAt": zod.coerce.date()
+}))),
+  "total": zod.int(),
+  "page": zod.int(),
+  "pageSize": zod.int()
+})
+
+
+export const UpdateStaffApplicationParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const updateStaffApplicationBodyStaffNotesMax = 5000;
+
+
+
+export const UpdateStaffApplicationBody = zod.object({
+  "status": zod.enum(['intake_saved', 'not_eligible', 'withdrawn', 'under_review', 'awaiting_information', 'ready_for_matching', 'closed']),
+  "staffNotes": zod.string().max(updateStaffApplicationBodyStaffNotesMax)
+})
+
+export const updateStaffApplicationResponseOneOneCompanyNameMin = 2;
+export const updateStaffApplicationResponseOneOneCompanyNameMax = 200;
+
+export const updateStaffApplicationResponseOneOneAuthorityMax = 100;
+
+export const updateStaffApplicationResponseOneOneSectorMax = 100;
+
+export const updateStaffApplicationResponseOneOneEmailMax = 254;
+
+export const updateStaffApplicationResponseOneOneMobileRegExp = new RegExp('^\\+9715[0-9]{8}$');
+export const updateStaffApplicationResponseOneOneProductsMax = 3;
+
+export const updateStaffApplicationResponseOneOneAmountMin = 10000;
+export const updateStaffApplicationResponseOneOneAmountMax = 100000000;
+
+export const updateStaffApplicationResponseOneOneTenorMonthsMax = 120;
+
+export const updateStaffApplicationResponseOneOneAnswersMin = 10;
+export const updateStaffApplicationResponseOneOneAnswersMax = 10;
+
+export const updateStaffApplicationResponseOneOneDocumentsReadyMax = 5;
+
+
+
+export const UpdateStaffApplicationResponse = zod.object({
+  "companyName": zod.string().min(updateStaffApplicationResponseOneOneCompanyNameMin).max(updateStaffApplicationResponseOneOneCompanyNameMax),
+  "authority": zod.string().min(1).max(updateStaffApplicationResponseOneOneAuthorityMax),
+  "sector": zod.string().min(1).max(updateStaffApplicationResponseOneOneSectorMax),
+  "email": zod.email().max(updateStaffApplicationResponseOneOneEmailMax),
+  "mobile": zod.string().regex(updateStaffApplicationResponseOneOneMobileRegExp),
+  "products": zod.array(zod.enum(['SME Financing', 'Guarantees', 'Leasing'])).min(1).max(updateStaffApplicationResponseOneOneProductsMax),
+  "amount": zod.number().min(updateStaffApplicationResponseOneOneAmountMin).max(updateStaffApplicationResponseOneOneAmountMax),
+  "tenorMonths": zod.int().min(1).max(updateStaffApplicationResponseOneOneTenorMonthsMax),
+  "answers": zod.array(zod.boolean()).min(updateStaffApplicationResponseOneOneAnswersMin).max(updateStaffApplicationResponseOneOneAnswersMax),
+  "creditConsent": zod.boolean(),
+  "termsConsent": zod.boolean(),
+  "advantageInterest": zod.boolean(),
+  "documentsReady": zod.array(zod.enum(['Trade licence', 'Bank statements', 'VAT returns', 'Financial accounts', 'Owner identification'])).max(updateStaffApplicationResponseOneOneDocumentsReadyMax)
+}).and(zod.object({
+  "id": zod.string(),
+  "reference": zod.string(),
+  "status": zod.enum(['intake_saved', 'not_eligible', 'withdrawn', 'under_review', 'awaiting_information', 'ready_for_matching', 'closed']),
+  "createdAt": zod.coerce.date(),
+  "screening": zod.object({
+  "eligible": zod.boolean(),
+  "label": zod.string(),
+  "conditions": zod.array(zod.string()),
+  "blockers": zod.array(zod.string())
+})
+})).and(zod.object({
+  "applicantId": zod.string().nullable(),
+  "staffNotes": zod.string(),
+  "updatedAt": zod.coerce.date()
+}))
+
+
+export const UpdateAccountRoleParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const UpdateAccountRoleBody = zod.object({
+  "role": zod.enum(['applicant', 'staff', 'admin'])
+})
+
+export const UpdateAccountRoleResponse = zod.object({
+  "id": zod.string(),
+  "email": zod.string(),
+  "role": zod.enum(['applicant', 'staff', 'admin']),
+  "companyName": zod.string(),
+  "contactName": zod.string(),
+  "createdAt": zod.coerce.date()
+})
+
+
+export const listStaffInterestsQuerySearchMax = 200;
+
+export const listStaffInterestsQueryPageDefault = 1;
+
+
+
+export const ListStaffInterestsQueryParams = zod.object({
+  "search": zod.coerce.string().max(listStaffInterestsQuerySearchMax).optional(),
+  "page": zod.coerce.number().int().min(1).default(listStaffInterestsQueryPageDefault)
+})
+
+export const listStaffInterestsResponseItemsItemOneCompanyNameMin = 2;
+export const listStaffInterestsResponseItemsItemOneCompanyNameMax = 200;
+
+export const listStaffInterestsResponseItemsItemOneEmailMax = 254;
+
+export const listStaffInterestsResponseItemsItemOneStockValueMax = 100;
+
+export const listStaffInterestsResponseItemsItemOneMessageMax = 2000;
+
+
+
+export const ListStaffInterestsResponse = zod.object({
+  "items": zod.array(zod.object({
+  "kind": zod.enum(['stock2capital', 'advisory', 'partner']),
+  "companyName": zod.string().min(listStaffInterestsResponseItemsItemOneCompanyNameMin).max(listStaffInterestsResponseItemsItemOneCompanyNameMax),
+  "email": zod.email().max(listStaffInterestsResponseItemsItemOneEmailMax),
+  "stockValue": zod.string().max(listStaffInterestsResponseItemsItemOneStockValueMax).optional(),
+  "message": zod.string().max(listStaffInterestsResponseItemsItemOneMessageMax).optional(),
+  "consent": zod.boolean()
+}).and(zod.object({
+  "id": zod.string(),
+  "createdAt": zod.coerce.date()
+}))),
+  "total": zod.int(),
+  "page": zod.int(),
+  "pageSize": zod.int()
+})
+
+
 export const screenBusinessBodyAnswersMin = 10;
 export const screenBusinessBodyAnswersMax = 10;
 
@@ -70,7 +513,7 @@ export const ListApplicationsResponseItem = zod.object({
 }).and(zod.object({
   "id": zod.string(),
   "reference": zod.string(),
-  "status": zod.enum(['intake_saved', 'not_eligible', 'withdrawn']),
+  "status": zod.enum(['intake_saved', 'not_eligible', 'withdrawn', 'under_review', 'awaiting_information', 'ready_for_matching', 'closed']),
   "createdAt": zod.coerce.date(),
   "screening": zod.object({
   "eligible": zod.boolean(),
@@ -163,7 +606,7 @@ export const CreateApplicationResponse = zod.object({
 }).and(zod.object({
   "id": zod.string(),
   "reference": zod.string(),
-  "status": zod.enum(['intake_saved', 'not_eligible', 'withdrawn']),
+  "status": zod.enum(['intake_saved', 'not_eligible', 'withdrawn', 'under_review', 'awaiting_information', 'ready_for_matching', 'closed']),
   "createdAt": zod.coerce.date(),
   "screening": zod.object({
   "eligible": zod.boolean(),
@@ -228,7 +671,7 @@ export const UpdateApplicationResponse = zod.object({
 }).and(zod.object({
   "id": zod.string(),
   "reference": zod.string(),
-  "status": zod.enum(['intake_saved', 'not_eligible', 'withdrawn']),
+  "status": zod.enum(['intake_saved', 'not_eligible', 'withdrawn', 'under_review', 'awaiting_information', 'ready_for_matching', 'closed']),
   "createdAt": zod.coerce.date(),
   "screening": zod.object({
   "eligible": zod.boolean(),

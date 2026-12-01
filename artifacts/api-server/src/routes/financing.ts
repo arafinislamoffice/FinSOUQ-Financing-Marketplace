@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { Router, type IRouter } from "express";
 import { and, desc, eq } from "drizzle-orm";
-import { db, applicationsTable, interestsTable, type ApplicationRecord } from "@workspace/db";
+import { db, applicationsTable, interestsTable, auditTable } from "@workspace/db";
 import {
   ScreenBusinessBody, ScreenBusinessResponse, ListApplicationsResponse,
   CreateApplicationBody, CreateApplicationResponse, UpdateApplicationBody,
@@ -10,15 +10,11 @@ import {
 } from "@workspace/api-zod";
 import { evaluateScreening } from "../lib/screening";
 import { browserOwner, intakeGuard } from "../middlewares/intake";
+import { requireAccount, accountContext } from "../middlewares/account";
+import { serializeApplication as serialize } from "../lib/application-records";
 
 const router: IRouter = Router();
 router.use(intakeGuard);
-
-const serialize = (row: ApplicationRecord) => ({
-  ...row.payload,
-  id: row.id, reference: row.reference, status: row.status,
-  screening: row.screening, createdAt: row.createdAt.toISOString(),
-});
 
 router.post("/screening", (req, res): void => {
   const parsed = ScreenBusinessBody.safeParse(req.body);
@@ -28,15 +24,15 @@ router.post("/screening", (req, res): void => {
   res.json(ScreenBusinessResponse.parse(evaluateScreening(parsed.data.answers)));
 });
 
-router.get("/applications", async (req, res): Promise<void> => {
-  const owner = browserOwner(req, res);
+router.get("/applications", requireAccount, async (_req, res): Promise<void> => {
+  const { account } = accountContext(res);
   const rows = await db.select().from(applicationsTable)
-    .where(eq(applicationsTable.ownerHash, owner))
+    .where(eq(applicationsTable.applicantId, account.id))
     .orderBy(desc(applicationsTable.createdAt));
   res.json(ListApplicationsResponse.parse(rows.map(serialize)));
 });
 
-router.post("/applications", async (req, res): Promise<void> => {
+router.post("/applications", requireAccount, async (req, res): Promise<void> => {
   const parsed = CreateApplicationBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: "Please check the business details, UAE mobile number, financing request, and all ten answers." }); return;
@@ -46,47 +42,69 @@ router.post("/applications", async (req, res): Promise<void> => {
     res.status(400).json({ error: "Company name, credit-check consent and acceptance of terms are required." }); return;
   }
   const ownerHash = browserOwner(req, res);
+  const { account } = accountContext(res);
   const screening = evaluateScreening(data.answers);
   const id = randomUUID();
-  const [row] = await db.insert(applicationsTable).values({
-    id, ownerHash, reference: `FSQ-${id.slice(0, 8).toUpperCase()}`,
-    status: screening.eligible ? "intake_saved" : "not_eligible",
-    payload: { ...data, companyName: data.companyName.trim(), email: data.email.toLowerCase().trim() },
-    screening,
-  }).returning();
+  const row = await db.transaction(async tx => {
+    const [saved] = await tx.insert(applicationsTable).values({
+      id, ownerHash, applicantId: account.id, reference: `FSQ-${id.slice(0, 8).toUpperCase()}`,
+      status: screening.eligible ? "intake_saved" : "not_eligible",
+      payload: { ...data, companyName: data.companyName.trim(), email: data.email.toLowerCase().trim() },
+      screening,
+    }).returning();
+    await tx.insert(auditTable).values({
+      id: randomUUID(), actorId: account.id, accountId: account.id, applicationId: id,
+      action: "Applicant saved a financing application",
+    });
+    return saved;
+  });
   res.status(201).json(CreateApplicationResponse.parse(serialize(row)));
 });
 
-router.patch("/applications/:id", async (req, res): Promise<void> => {
+router.patch("/applications/:id", requireAccount, async (req, res): Promise<void> => {
   const params = UpdateApplicationParams.safeParse(req.params);
   const parsed = UpdateApplicationBody.safeParse(req.body);
   if (!params.success || !parsed.success || !Object.keys(parsed.data).length) {
     res.status(400).json({ error: "Provide a valid application update." }); return;
   }
-  const owner = browserOwner(req, res);
-  const condition = and(eq(applicationsTable.id, params.data.id), eq(applicationsTable.ownerHash, owner));
+  const { account } = accountContext(res);
+  const condition = and(eq(applicationsTable.id, params.data.id), eq(applicationsTable.applicantId, account.id));
   const updated = await db.transaction(async (tx) => {
     const [existing] = await tx.select().from(applicationsTable).where(condition).for("update");
     if (!existing) return null;
+    if (existing.status === "closed") return "closed" as const;
     const { status, documentsReady } = parsed.data;
     const [row] = await tx.update(applicationsTable).set({
+      updatedAt: new Date(),
       ...(status ? { status } : {}),
       ...(documentsReady ? { payload: { ...existing.payload, documentsReady } } : {}),
     }).where(condition).returning();
+    await tx.insert(auditTable).values({
+      id: randomUUID(), actorId: account.id, accountId: account.id, applicationId: row.id,
+      action: status === "withdrawn" ? "Applicant withdrew application" : "Applicant updated document readiness",
+    });
     return row;
   });
-  if (!updated) { res.status(404).json({ error: "Application not found in this browser." }); return; }
+  if (updated === "closed") { res.status(409).json({ error: "Closed applications cannot be changed. You can create a new application." }); return; }
+  if (!updated) { res.status(404).json({ error: "Application not found in your account." }); return; }
   res.json(UpdateApplicationResponse.parse(serialize(updated)));
 });
 
-router.delete("/applications/:id", async (req, res): Promise<void> => {
+router.delete("/applications/:id", requireAccount, async (req, res): Promise<void> => {
   const parsed = DeleteApplicationParams.safeParse(req.params);
   if (!parsed.success) { res.status(400).json({ error: "Invalid application." }); return; }
-  const owner = browserOwner(req, res);
-  const rows = await db.delete(applicationsTable).where(and(
-    eq(applicationsTable.id, parsed.data.id), eq(applicationsTable.ownerHash, owner),
-  )).returning({ id: applicationsTable.id });
-  if (!rows.length) { res.status(404).json({ error: "Application not found in this browser." }); return; }
+  const { account } = accountContext(res);
+  const rows = await db.transaction(async tx => {
+    const removed = await tx.delete(applicationsTable).where(and(
+      eq(applicationsTable.id, parsed.data.id), eq(applicationsTable.applicantId, account.id),
+    )).returning({ id: applicationsTable.id });
+    if (removed.length) await tx.insert(auditTable).values({
+      id: randomUUID(), actorId: account.id, accountId: account.id, applicationId: removed[0].id,
+      action: "Applicant deleted an application",
+    });
+    return removed;
+  });
+  if (!rows.length) { res.status(404).json({ error: "Application not found in your account." }); return; }
   res.sendStatus(204);
 });
 

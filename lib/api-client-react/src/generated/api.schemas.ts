@@ -95,6 +95,10 @@ export const ApplicationStatus = {
   intake_saved: 'intake_saved',
   not_eligible: 'not_eligible',
   withdrawn: 'withdrawn',
+  under_review: 'under_review',
+  awaiting_information: 'awaiting_information',
+  ready_for_matching: 'ready_for_matching',
+  closed: 'closed',
 } as const;
 
 export type Application = ApplicationInput & {
@@ -159,7 +163,210 @@ export interface InterestReceipt {
   message: string;
 }
 
+export type ProfileInputEmirate = typeof ProfileInputEmirate[keyof typeof ProfileInputEmirate];
+
+
+export const ProfileInputEmirate = {
+  Dubai: 'Dubai',
+  Abu_Dhabi: 'Abu Dhabi',
+  Sharjah: 'Sharjah',
+  Ajman: 'Ajman',
+  Umm_Al_Quwain: 'Umm Al Quwain',
+  Ras_Al_Khaimah: 'Ras Al Khaimah',
+  Fujairah: 'Fujairah',
+} as const;
+
+export interface ProfileInput {
+  /**
+     * @minLength 2
+     * @maxLength 150
+     */
+  contactName: string;
+  /**
+     * @minLength 2
+     * @maxLength 200
+     */
+  companyName: string;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  authority: string;
+  /**
+     * @minLength 1
+     * @maxLength 100
+     */
+  sector: string;
+  /** @maxLength 254 */
+  email: string;
+  /** @pattern ^\+9715[0-9]{8}$ */
+  mobile: string;
+  emirate: ProfileInputEmirate;
+  /** @maxLength 100 */
+  licenceNumber: string;
+  /** @maxLength 500 */
+  address: string;
+}
+
+export type Profile = ProfileInput & {
+  updatedAt: string;
+};
+
+export type AccountRole = typeof AccountRole[keyof typeof AccountRole];
+
+
+export const AccountRole = {
+  applicant: 'applicant',
+  staff: 'staff',
+  admin: 'admin',
+} as const;
+
+export interface Account {
+  id: string;
+  email: string;
+  role: AccountRole;
+  profile: Profile | null;
+  recoverableApplications: number;
+}
+
+export interface ClaimReceipt {
+  claimed: number;
+}
+
+export type ApplicantSummaryRole = typeof ApplicantSummaryRole[keyof typeof ApplicantSummaryRole];
+
+
+export const ApplicantSummaryRole = {
+  applicant: 'applicant',
+  staff: 'staff',
+  admin: 'admin',
+} as const;
+
+export interface ApplicantSummary {
+  id: string;
+  email: string;
+  role: ApplicantSummaryRole;
+  companyName: string;
+  contactName: string;
+  createdAt: string;
+}
+
+export interface ApplicantPage {
+  items: ApplicantSummary[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export type StaffApplication = Application & ({
+  /** @nullable */
+  applicantId: string | null;
+  staffNotes: string;
+  updatedAt: string;
+});
+
+export interface StaffApplicationPage {
+  items: StaffApplication[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+export type StaffApplicationUpdateStatus = typeof StaffApplicationUpdateStatus[keyof typeof StaffApplicationUpdateStatus];
+
+
+export const StaffApplicationUpdateStatus = {
+  intake_saved: 'intake_saved',
+  not_eligible: 'not_eligible',
+  withdrawn: 'withdrawn',
+  under_review: 'under_review',
+  awaiting_information: 'awaiting_information',
+  ready_for_matching: 'ready_for_matching',
+  closed: 'closed',
+} as const;
+
+export interface StaffApplicationUpdate {
+  status: StaffApplicationUpdateStatus;
+  /** @maxLength 5000 */
+  staffNotes: string;
+}
+
+export type RoleInputRole = typeof RoleInputRole[keyof typeof RoleInputRole];
+
+
+export const RoleInputRole = {
+  applicant: 'applicant',
+  staff: 'staff',
+  admin: 'admin',
+} as const;
+
+export interface RoleInput {
+  role: RoleInputRole;
+}
+
+export interface AuditEvent {
+  id: string;
+  action: string;
+  createdAt: string;
+}
+
+export interface ApplicantDetail {
+  applicant: ApplicantSummary;
+  profile: Profile | null;
+  applications: StaffApplication[];
+  activity: AuditEvent[];
+}
+
+export type SavedInterest = InterestInput & {
+  id: string;
+  createdAt: string;
+};
+
+export interface InterestPage {
+  items: SavedInterest[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
 export interface HealthStatus {
   status: string;
 }
+
+export type ListStaffApplicantsParams = {
+/**
+ * @maxLength 200
+ */
+search?: string;
+/**
+ * @minimum 1
+ */
+page?: number;
+};
+
+export type ListStaffApplicationsParams = {
+/**
+ * @maxLength 200
+ */
+search?: string;
+/**
+ * @maxLength 40
+ */
+status?: string;
+/**
+ * @minimum 1
+ */
+page?: number;
+};
+
+export type ListStaffInterestsParams = {
+/**
+ * @maxLength 200
+ */
+search?: string;
+/**
+ * @minimum 1
+ */
+page?: number;
+};
 

@@ -13,4 +13,8 @@ export const ApplicationStatus = {
   intake_saved: 'intake_saved',
   not_eligible: 'not_eligible',
   withdrawn: 'withdrawn',
+  under_review: 'under_review',
+  awaiting_information: 'awaiting_information',
+  ready_for_matching: 'ready_for_matching',
+  closed: 'closed',
 } as const;

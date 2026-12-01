@@ -1,6 +1,6 @@
 # FinSOUQ
 
-UAE SME financing website built from the supplied HTML, with indicative screening, saved intake applications, and interest registration.
+UAE SME financing website with secure applicant accounts, reusable company profiles, saved applications, and restricted staff data management.
 
 ## Run & Operate
 
@@ -30,7 +30,11 @@ UAE SME financing website built from the supplied HTML, with indicative screenin
 ## Architecture decisions
 
 - Preserve the user's supplied FinSOUQ branding and product wording rather than inventing a replacement brand.
-- Intake access is browser-scoped, not an authenticated account. A random HTTP-only cookie grants access; only its hash is persisted. Do not expose applications by reference or email alone.
+- Clerk manages sign-in and verified identity; account IDs, not contact emails, own profiles and applications. Browser API authentication uses Clerk cookies, never manually handled bearer tokens.
+- Existing browser intakes are preserved as unclaimed records. Claiming requires BOTH the original random browser cookie and a matching verified Clerk email; never link applications by email or reference alone.
+- Applicants manage only their own records. Staff can search profiles, view interests and update internal notes/workflow stages. Only admins can grant/revoke staff roles; nobody may change their own role.
+- The user requested access for both applicants and authorized staff, including future retrieval of saved profiles and application data.
+- `FINSOUQ_INITIAL_ADMIN_EMAIL` is owner-configured. The seed helper runs in each environment and grants only after matching a verified Clerk identity. A consumed grant never restores a revoked role. New signups default to applicant; never promote the first signup automatically.
 - No live financier integrations, credit bureau lookups, email delivery, or payments are connected. Saved intake must not be described as bank submission or approval.
 - Advantage is an expression of interest only, not a paid or reserved service. Document checklists describe readiness, not uploaded or verified documents.
 - Terms and privacy content are provisional and need business/legal review before collecting real customer information.
@@ -39,7 +43,9 @@ UAE SME financing website built from the supplied HTML, with indicative screenin
 
 - Responsive landing page based on the supplied design.
 - Ten-question indicative pre-check using the original screening criteria.
-- Save financing intake, track browser-specific records, update document readiness, withdraw or delete an application.
+- Save and edit reusable applicant profiles; autofill business details in future applications.
+- Retrieve account-linked applications from future sessions/devices; update document readiness, withdraw or delete an application.
+- Restricted staff console with search, status filters, pagination, applicant detail, internal notes and audit history.
 - Register Stock2Capital, advisory, and financier partnership interest.
 
 ## User preferences

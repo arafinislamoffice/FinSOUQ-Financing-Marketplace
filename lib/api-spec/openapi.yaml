@@ -11,6 +11,118 @@ tags:
   - name: health
     description: Health operations
 paths:
+  /me:
+    get:
+      operationId: getCurrentAccount
+      responses:
+        "200":
+          description: Authenticated account and profile
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Account" }
+  /profile:
+    put:
+      operationId: saveProfile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/ProfileInput" }
+      responses:
+        "200":
+          description: Profile saved for future visits
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Profile" }
+  /applications/claim:
+    post:
+      operationId: claimBrowserApplications
+      responses:
+        "200":
+          description: Imported records matching both browser cookie and verified account email
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ClaimReceipt" }
+  /staff/applicants:
+    get:
+      operationId: listStaffApplicants
+      parameters:
+        - { in: query, name: search, schema: { type: string, maxLength: 200 } }
+        - { in: query, name: page, schema: { type: integer, minimum: 1, default: 1 } }
+      responses:
+        "200":
+          description: Staff-only applicant directory
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApplicantPage" }
+  /staff/applicants/{id}:
+    get:
+      operationId: getStaffApplicant
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Staff-only profile, applications and audit history
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApplicantDetail" }
+  /staff/applications:
+    get:
+      operationId: listStaffApplications
+      parameters:
+        - { in: query, name: search, schema: { type: string, maxLength: 200 } }
+        - { in: query, name: status, schema: { type: string, maxLength: 40 } }
+        - { in: query, name: page, schema: { type: integer, minimum: 1, default: 1 } }
+      responses:
+        "200":
+          description: Staff-only application directory, includes preserved legacy records
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StaffApplicationPage" }
+  /staff/applications/{id}:
+    patch:
+      operationId: updateStaffApplication
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/StaffApplicationUpdate" }
+      responses:
+        "200":
+          description: Status and internal notes saved, with audit trail
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/StaffApplication" }
+  /staff/users/{id}/role:
+    patch:
+      operationId: updateAccountRole
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/RoleInput" }
+      responses:
+        "200":
+          description: Administrator-only role change
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApplicantSummary" }
+  /staff/interests:
+    get:
+      operationId: listStaffInterests
+      parameters:
+        - { in: query, name: search, schema: { type: string, maxLength: 200 } }
+        - { in: query, name: page, schema: { type: integer, minimum: 1, default: 1 } }
+      responses:
+        "200":
+          description: Saved Stock2Capital, advisory and partner interests
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/InterestPage" }
   /screening:
     post:
       operationId: screenBusiness
@@ -165,7 +277,7 @@ components:
           properties:
             id: { type: string }
             reference: { type: string }
-            status: { type: string, enum: [intake_saved, not_eligible, withdrawn] }
+            status: { type: string, enum: [intake_saved, not_eligible, withdrawn, under_review, awaiting_information, ready_for_matching, closed] }
             createdAt: { type: string, format: date-time }
             screening: { $ref: "#/components/schemas/ScreeningResult" }
     ApplicationUpdate:
@@ -192,6 +304,133 @@ components:
       properties:
         reference: { type: string }
         message: { type: string }
+    ProfileInput:
+      type: object
+      required: [contactName, companyName, authority, sector, email, mobile, emirate, licenceNumber, address]
+      properties:
+        contactName: { type: string, minLength: 2, maxLength: 150 }
+        companyName: { type: string, minLength: 2, maxLength: 200 }
+        authority: { type: string, minLength: 1, maxLength: 100 }
+        sector: { type: string, minLength: 1, maxLength: 100 }
+        email: { type: string, format: email, maxLength: 254 }
+        mobile: { type: string, pattern: '^\+9715[0-9]{8}$' }
+        emirate: { type: string, enum: [Dubai, Abu Dhabi, Sharjah, Ajman, Umm Al Quwain, Ras Al Khaimah, Fujairah] }
+        licenceNumber: { type: string, maxLength: 100 }
+        address: { type: string, maxLength: 500 }
+    Profile:
+      allOf:
+        - { $ref: "#/components/schemas/ProfileInput" }
+        - type: object
+          required: [updatedAt]
+          properties:
+            updatedAt: { type: string, format: date-time }
+    Account:
+      type: object
+      required: [id, email, role, profile, recoverableApplications]
+      properties:
+        id: { type: string }
+        email: { type: string }
+        role: { type: string, enum: [applicant, staff, admin] }
+        profile:
+          anyOf:
+            - { $ref: "#/components/schemas/Profile" }
+            - { type: "null" }
+        recoverableApplications: { type: integer }
+    ClaimReceipt:
+      type: object
+      required: [claimed]
+      properties:
+        claimed: { type: integer }
+    ApplicantSummary:
+      type: object
+      required: [id, email, role, companyName, contactName, createdAt]
+      properties:
+        id: { type: string }
+        email: { type: string }
+        role: { type: string, enum: [applicant, staff, admin] }
+        companyName: { type: string }
+        contactName: { type: string }
+        createdAt: { type: string, format: date-time }
+    ApplicantPage:
+      type: object
+      required: [items, total, page, pageSize]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/ApplicantSummary" }
+        total: { type: integer }
+        page: { type: integer }
+        pageSize: { type: integer }
+    StaffApplication:
+      allOf:
+        - { $ref: "#/components/schemas/Application" }
+        - type: object
+          required: [applicantId, staffNotes, updatedAt]
+          properties:
+            applicantId: { type: [string, "null"] }
+            staffNotes: { type: string }
+            updatedAt: { type: string, format: date-time }
+    StaffApplicationPage:
+      type: object
+      required: [items, total, page, pageSize]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/StaffApplication" }
+        total: { type: integer }
+        page: { type: integer }
+        pageSize: { type: integer }
+    StaffApplicationUpdate:
+      type: object
+      required: [status, staffNotes]
+      properties:
+        status: { type: string, enum: [intake_saved, not_eligible, withdrawn, under_review, awaiting_information, ready_for_matching, closed] }
+        staffNotes: { type: string, maxLength: 5000 }
+    RoleInput:
+      type: object
+      required: [role]
+      properties:
+        role: { type: string, enum: [applicant, staff, admin] }
+    AuditEvent:
+      type: object
+      required: [id, action, createdAt]
+      properties:
+        id: { type: string }
+        action: { type: string }
+        createdAt: { type: string, format: date-time }
+    ApplicantDetail:
+      type: object
+      required: [applicant, profile, applications, activity]
+      properties:
+        applicant: { $ref: "#/components/schemas/ApplicantSummary" }
+        profile:
+          anyOf:
+            - { $ref: "#/components/schemas/Profile" }
+            - { type: "null" }
+        applications:
+          type: array
+          items: { $ref: "#/components/schemas/StaffApplication" }
+        activity:
+          type: array
+          items: { $ref: "#/components/schemas/AuditEvent" }
+    SavedInterest:
+      allOf:
+        - { $ref: "#/components/schemas/InterestInput" }
+        - type: object
+          required: [id, createdAt]
+          properties:
+            id: { type: string }
+            createdAt: { type: string, format: date-time }
+    InterestPage:
+      type: object
+      required: [items, total, page, pageSize]
+      properties:
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/SavedInterest" }
+        total: { type: integer }
+        page: { type: integer }
+        pageSize: { type: integer }
     HealthStatus:
       type: object
       properties:
