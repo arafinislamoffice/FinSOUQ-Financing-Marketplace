@@ -174,7 +174,6 @@ export default function Home() {
           <SecHead title="FinSOUQ Advantage" sub="An optional, independent Credit Review Service from Bluebay Financial Services LLC. Know where you stand, and get a personal introduction to the right financiers." />
           <div className="grid max-w-[1000px] gap-4 md:grid-cols-[1.1fr_.9fr]">
             <div className="reveal on-ink relative flex flex-col rounded-[20px] bg-ink p-8 text-paper">
-              <span className="absolute -top-3.5 left-8 rounded-full border-[1.5px] border-ink bg-sun px-3 py-1 text-[12px] font-semibold text-ink">Optional add-on</span>
               <h3 className="mb-1.5 text-2xl font-bold">Advantage</h3>
               <p className="mb-6 text-[14px] opacity-65">Bluebay reviews your credit standing, scores it under its Internal Credit Scoring Methodology, and introduces you personally to suitable financiers.</p>
               <div className="font-display text-[52px] font-bold leading-none tracking-tight text-sun">499 <small className="text-base font-medium tracking-normal text-paper/60">AED one-time · incl. 5% VAT</small></div>
